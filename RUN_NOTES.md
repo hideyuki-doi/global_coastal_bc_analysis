@@ -27,6 +27,17 @@ from GBIF. The log's first lines print `Occurrence table: data/bc_analysis.rds`
 — if it names the root copy instead, `data/bc_analysis.rds` is missing (the
 pull did not bring it) and the run is using whatever old copy sits in the root.
 
+One-stage main analysis (after the ten struct draws in `output_bgseeds/` exist;
+each step takes seconds to minutes):
+
+```bash
+OMP_NUM_THREADS=4 BC_N_BOOT=20 Rscript R/08_onestage_glm.R output_bgseeds        # effects, CV AUC
+OMP_NUM_THREADS=4 BC_N_BOOT=20 Rscript R/10_onestage_scenarios.R output_bgseeds  # regulation scenarios
+Rscript R/09_onestage_figs.R output_bgseeds doc/reply_figs                       # effect figures (ja)
+Rscript R/11_onestage_scenario_figs.R output_bgseeds output_onestage en          # scenario + map (en)
+Rscript R/11_onestage_scenario_figs.R output_bgseeds doc/reply_figs ja
+```
+
 Budget: the main pipeline as before, plus 10–20 min for PART 8 (≈165 maxnet
 fits: 3 ecosystems × 11 model specifications × 5 fits each).
 
@@ -60,6 +71,8 @@ maxnet 0.1.4, xgboost 3.4.2.1, ranger 0.18.0; EOT20 tides present).
 | 2026-10-30 | 10 background draws × {current, struct}, 20 runs | done | §3m; `output_bgseeds/` |
 | 2026-10-30 | struct made default; main run → `output/`; figures compared with v5 | done | report §図の比較 |
 | 2026-10-30 | σk definitions STx and T, ten draws each | done | §3n |
+| 2026-12-07 | one-stage logistic model, ten draws × 20 cell bootstraps (`R/08_onestage_glm.R`) | done | §3o |
+| 2026-12-08 | **main design switched to one-stage**; scenarios recomputed (`R/10_onestage_scenarios.R`, figures `R/11_onestage_scenario_figs.R`) | done | §3o; `output_onestage/`, reply 4 |
 
 Environment notes: conda-forge GDAL needs `libgdal-hdf5 libgdal-netcdf` or terra
 cannot open the EOT20 `.nc` files (run halts at the tidal step). Running three
@@ -474,6 +487,72 @@ these data. One sentence in the supplement; the limitation goes in the
 Discussion. Keep T as the sensitivity analysis. Regulation range from ST and T
 (STx lies between them): sg −11 to −15, mg −12 to −14, kp −8 to −11%.
 
+### 3o. One-stage main analysis (new, 2026-12-07/08)
+
+Co-author (2026-12-07): keep distance as an independent predictor, fit one
+stage, read the sign and relative size of each effect; some loss of skill is
+acceptable. Adopted as the main design on 2026-12-08 (user decision); the
+two-stage MaxEnt stays as the comparison.
+
+Model (`R/onestage_lib.R`): weighted logistic regression, presences against
+the whole coastal background (background down-weighted to the presence
+total); SST + SST², salinity, σk (ST), log10 distance, all standardised on the
+coastal background. Ten background draws (`output_bgseeds/struct_s*`) × 20
+bootstraps of 1° cells. R/10 reuses R/08's seeds, so the resamples and
+coefficients are identical (checked: max |diff| 5e-15).
+
+Effects, odds ratio per coastal SD, median [95%]:
+
+| | seagrass | mangrove | kelp |
+|---|---|---|---|
+| distance (1 SD = ×3.2) | 0.58 [0.48, 0.65] | 0.58 [0.49, 0.65] | 0.31 [0.25, 0.41] |
+| salinity (1 SD = 5.7 PSU) | 1.08 [0.93, 1.27] | 0.96 [0.69, 1.36] | 2.19 [1.71, 3.12] |
+| σk (1 SD = Kd ×1.73) | 1.06 [0.92, 1.22] | 1.40 [1.21, 1.70] | 0.90 [0.68, 1.15] |
+| thermal optimum | 18.1 °C | 28.5 °C | 12.8 °C |
+| CV AUC, GLM / MaxEnt same variables | 0.757 / 0.739 | 0.866 / 0.865 | 0.909 / 0.903 |
+
+VIF ≤ 1.43. Climate-matched background without SST (stage-2 analogue):
+distance 0.57 / 0.58 / 0.37, kelp salinity 1.84; mangrove salinity flips to
+0.65.
+
+Scenarios (PART 7 settings: Kd490 × (1 − f e^(−d/50)), distance ×
+(1 + f e^(−d/50)), salinity and SST fixed; Kd490 reaches the model through
+σk). All 13,707 coastal cells (≤ 275 km); % change in mean suitability, median
+of the full-data fits [95% over draws × bootstrap]:
+
+| | seagrass | mangrove | kelp |
+|---|---|---|---|
+| 30% | −2.7 [−4.1, −1.2] | −4.3 [−5.6, −3.3] | −2.6 [−4.6, −0.7] |
+| 50% | −4.4 [−6.9, −1.7] | −7.5 [−9.8, −5.6] | −4.0 [−7.3, −0.6] |
+| 70% | −6.1 [−9.9, −2.1] | −11.2 [−14.7, −8.2] | −5.0 [−10.2, 0.2] |
+| 50%, Kd490 (σk) pathway only | −1.0 [−3.6, 1.6] | −4.8 [−7.1, −2.6] | +1.6 [−2.0, 5.8] |
+| 50%, distance pathway only | −3.4 [−4.4, −2.6] | −2.6 [−3.5, −2.0] | −5.6 [−6.8, −4.5] |
+
+Reads: the distance pathway drives seagrass and kelp; mangrove loses through
+both, more through clearer water — the scenario split follows the effect
+table. Changes sit near mouths: 95% of the summed Δ within 100 km; 72–85%
+inside the presences' 1–99% SST range.
+
+Comparison, same ten draws, ecosystem level, Stage 1 × Stage 2 (product)
+(`output_bgseeds/twostage_scen_ecosystem.csv`): 70% −5.8 / −7.9 / −5.1%;
+Kd490 only −1.3 / −3.2 / −0.7; distance only −2.3 / −1.5 / −1.9. Same size
+overall (mangrove larger one-stage); the one-stage distance pathway is
+larger, the Kd490 pathway no longer negative for kelp. The manuscript's
+FigSc2b numbers (v5 −8.3 / −6.0 / −3.1; revised two-stage −15.1 / −13.5 /
+−11.3) are species means — about twice the ecosystem level — and are not
+comparable with the one-stage numbers.
+
+Check metric Σ odds (intercept-free): 50% −11.8 / −25.4 / −14.5% — same signs,
+larger because odds weight the high-suitability cells at mouths.
+
+Range edges are softer than the stage-1 range model: outside the presences'
+SST 1–99% range, mean suitability 0.10 / 0.02 / 0.04 (inside 0.52 / 0.60 /
+0.50); 6–11% of summed suitability lies outside.
+
+Outputs: `output_bgseeds/onestage_*.csv`, `onestage_maps.rds`;
+figures `output_onestage/` (en) and `doc/reply_figs/onestage_*.png` (ja);
+reply `doc/reply4_onestage.docx`.
+
 ---
 
 ## 4. Departures from v5
@@ -523,6 +602,13 @@ move within noise.
       `output_current_cap100/`. Figure comparison with v5 in the report.
 - [x] **Report headline numbers over several background draws** — done for
       ten draws (§3m); quote medians and ranges.
+- [x] **Main design: one-stage logistic** (2026-12-08, §3o). Two-stage MaxEnt
+      kept as the comparison. Scenario numbers become ecosystem-level.
+- [ ] Species-level outputs (FigSp1, FigSup_SpeciesPred, species-mean
+      scenario band) are still two-stage MaxEnt — refit one-stage per species,
+      or drop the species-mean band.
+- [ ] Report artifact still presents two-stage as main; update when the
+      manuscript text is revised.
 - [ ] **Soften the one-stage claim** (§3h): "about twice", with both
       permutation and drop-variable intervals.
 - [ ] Response letter: disclose the scenario bug and the corrected regulation
@@ -549,6 +635,9 @@ move within noise.
 | Results — scenarios | regulation effects ~1.5–2× larger; FigSc3 no longer flat |
 | Results — new paragraph | turbidity decomposition |
 | Discussion — turbidity | replace "hard to interpret" hedging with the measured split |
+| Methods — model | one-stage weighted logistic (SST + SST², S, σk, log D), standardised; bootstrap of 1° cells × ten background draws |
+| Results — effects | odds ratios per coastal SD (§3o), effect figure + response curves replace importance |
+| Results — scenarios (one-stage) | ecosystem-level % change with 95% intervals; pathway split (§3o) |
 | Discussion — design | one-stage comparison as evidence, with intervals (§3h); "about twice", not "collapses" |
 | Kelp characterisation | "cool-temperate to subpolar" → temperate to subpolar (13.3 ± 4.6 °C) |
 | Supplementary | Table S1 regenerated; TabS_* and FigR1/FigR2 added; cap sensitivity table |
