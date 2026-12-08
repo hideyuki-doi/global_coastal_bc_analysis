@@ -73,6 +73,7 @@ maxnet 0.1.4, xgboost 3.4.2.1, ranger 0.18.0; EOT20 tides present).
 | 2026-10-30 | σk definitions STx and T, ten draws each | done | §3n |
 | 2026-12-07 | one-stage logistic model, ten draws × 20 cell bootstraps (`R/08_onestage_glm.R`) | done | §3o |
 | 2026-12-08 | **main design switched to one-stage**; scenarios recomputed (`R/10_onestage_scenarios.R`, figures `R/11_onestage_scenario_figs.R`) | done | §3o; `output_onestage/`, reply 4 |
+| 2026-12-08 | all one-stage fits → bayesglm (Cauchy 2.5); species models (`R/12`, figs `R/13`), co-author alternatives (`R/14`), random forest check (`R/15`); report rewritten after the co-author's critique | done | §3p; `doc/report_onestage_20261208.docx`, artifact 35BWsS5JSBtYhBrmpnnjCi |
 
 Environment notes: conda-forge GDAL needs `libgdal-hdf5 libgdal-netcdf` or terra
 cannot open the EOT20 `.nc` files (run halts at the tidal step). Running three
@@ -553,6 +554,58 @@ Outputs: `output_bgseeds/onestage_*.csv`, `onestage_maps.rds`;
 figures `output_onestage/` (en) and `doc/reply_figs/onestage_*.png` (ja);
 reply `doc/reply4_onestage.docx`.
 
+### 3p. Everything redone one-stage; species, alternatives, random forest (new, 2026-12-08)
+
+Co-author on the October report: "the thing I most wanted to know is passed
+over, while second- and third-tier parts get the figures." User: redo all of
+it one-stage and answer the comments again; the comment pasted last (the
+original, first one) matters most.
+
+**Estimator.** Species with 30–100 records separate under plain glm (salinity
+OR in the thousands for *Posidonia oceanica*, *Laminaria hyperborea*). All
+one-stage fits now use `arm::bayesglm`, Cauchy(0, 2.5) (`BC_FIT=glm` restores
+the plain fit). Ecosystem effects of interest move ≤ 0.03 (log-odds per SD);
+all §3o tables re-run: distance 0.58 / 0.58 / 0.32, salinity 1.08 / 0.99 /
+2.14, σk 1.06 / 1.40 / 0.92, T_opt 18.1 / 29.1 / 12.8 °C; scenarios 50%
+−4.4 / −7.6 / −4.1, 70% −6.1 / −11.2 / −5.3 (kelp now excludes 0).
+`r-arm` added to the gcbc env (pulled python 3.15 + nlopt; terra/sf unchanged).
+
+**Species (R/12, 19 species ≥ 30 records, same model and background).**
+Distance < 1 in 19/19, interval excludes 1 in 17 (not *P. australis*,
+*R. mangle*). σk splits by species: positive *Z. marina* 2.27, *Z. noltii*
+3.18, *S. latissima* 2.09, *L. digitata* 1.46, *L. hyperborea* 1.63, four
+mangroves; negative *P. oceanica* 0.53, *E. cava* 0.63, *E. radiata* 0.54 —
+which is why the seagrass and kelp ecosystem σk sits near 0. Salinity is a
+region marker for species confined to salty seas (*P. oceanica* 487,
+*L. hyperborea* 27, *P. australis* 21, *E. radiata* 9.5): read salinity at the
+ecosystem level only. T_opt above the observed range for several mangroves
+(monotone within range). Species-mean scenarios: 50% −6.8 / −6.8 / −6.8,
+70% −9.6 / −10.0 / −9.5. Thinned (1 per 1° cell) refit: signs agree 19/19
+distance and σk, 17/19 salinity.
+
+**Alternatives (R/14, ten draws × 20 boots; ΔAUC paired vs main).**
+exp(−D/50): ±0.003. 1/(D+1): −0.012 seagrass, −0.015 kelp. Profile of L in
+exp(−D/L): best 20–50 km seagrass and mangrove, 100–200 km kelp. + log
+discharge: OR 0.82* / 0.95 / 0.70* (sg / mg / kp), ΔAUC ≤ +0.003; + log
+catchment area: 0.98 / 1.15 / 0.62*; other effects unchanged. σk STx / T:
+mangrove σk 1.36 / 1.44, AUC identical — with S and T in the model σk vs
+log K is a reparametrisation (Frisch–Waugh–Lovell): same fit, same turbidity
+coefficient; only the salinity coefficient's meaning changes. No distance:
+ΔAUC −0.027 / −0.029 / −0.045 (all draws < −0.017); the distance signal moves
+into σk (σk OR 1.33 / 1.73 / 1.47), not salinity.
+
+**Random forest (R/15, ranger, balanced, same data).** CV AUC 0.733 / 0.859 /
+0.864 vs logistic 0.757 / 0.869 / 0.909; logistic higher in 29/30 draw ×
+ecosystem pairs. Partial dependence agrees on distance (negative, all three),
+kelp salinity (+), mangrove σk (+); differs on σk for seagrass and kelp (RF +)
+and seagrass salinity (RF +) — RF averages the species-specific σk directions.
+
+Outputs: `output_bgseeds/onestage_{sp_*,checks_*,rf_*}.csv`; English figures
+`output_onestage/` (effects, curves, scenarios, map, sp_effects, sp_curves,
+sp_maps, sp_occ, sp_scenarios); Japanese `doc/reply_figs/`. Report
+`doc/report_onestage_20261208.{html,docx}` supersedes reply 4 (whose numbers
+are the plain-glm run).
+
 ---
 
 ## 4. Departures from v5
@@ -604,11 +657,10 @@ move within noise.
       ten draws (§3m); quote medians and ranges.
 - [x] **Main design: one-stage logistic** (2026-12-08, §3o). Two-stage MaxEnt
       kept as the comparison. Scenario numbers become ecosystem-level.
-- [ ] Species-level outputs (FigSp1, FigSup_SpeciesPred, species-mean
-      scenario band) are still two-stage MaxEnt — refit one-stage per species,
-      or drop the species-mean band.
-- [ ] Report artifact still presents two-stage as main; update when the
-      manuscript text is revised.
+- [x] Species-level outputs rebuilt one-stage (§3p).
+- [x] Report rewritten one-stage, effects first (§3p).
+- [ ] Discharge has a small negative effect for kelp and seagrass in the
+      one-stage model (§3p) — not in the main model; decide whether to add.
 - [ ] **Soften the one-stage claim** (§3h): "about twice", with both
       permutation and drop-variable intervals.
 - [ ] Response letter: disclose the scenario bug and the corrected regulation

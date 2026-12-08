@@ -1,0 +1,174 @@
+<title>1段階モデル再解析への回答</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a reply to a co-author, read once carefully and kept for the revision
+   IDEA a short research memo: the answer first, the evidence under it, the point-by-point replies after
+   PICTURE figure 1, the effect of each variable per ecosystem, directly under the conclusion
+   COLOUR white ground, near-black ink, one deep teal for headings and marks of significance
+   TYPE Noto Sans JP 700 for headings, 400 for text
+   LAYOUT one reading column up to 860px; figures full column width; tables scroll on phones */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111517);--ink:light-dark(#16191d,#e6e9ea);--muted:light-dark(#545b61,#a5adb2);--teal:light-dark(#0b5d63,#6fc3c9);--rule:light-dark(#d9dee1,#2c3337);--soft:light-dark(#eef5f5,#18272a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.75 "Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif;overflow-x:clip;margin:0}
+main{max-width:860px;margin:0 auto;padding-block:clamp(28px,5vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+h1{font-size:clamp(28px,4.2vw,38px);line-height:1.25;letter-spacing:-.01em;margin:0 0 6px}
+h2{font-size:24px;line-height:1.35;color:var(--teal);margin:56px 0 12px;padding-top:16px;border-top:1px solid var(--rule)}
+h3{font-size:18px;line-height:1.45;margin:32px 0 8px}
+h4{font-size:16px;margin:22px 0 4px}
+p{margin:10px 0}
+.date{color:var(--muted);margin:0 0 20px}
+.lead{background:var(--soft);border-radius:6px;padding:16px 20px;margin:20px 0}
+.lead p{margin:6px 0}
+img.fig{display:block;width:100%;height:auto;background:#fff;border-radius:4px;margin:18px 0 6px}
+p.cap{font-size:14px;color:var(--muted);margin:4px 0 22px}
+.scroll{overflow-x:auto;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border-bottom:1px solid var(--rule);padding:8px 10px;text-align:left;vertical-align:top}
+th{font-weight:700;border-bottom:2px solid var(--ink)}
+td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
+strong{font-weight:700}
+td strong{color:var(--teal)}
+ul{padding-left:1.3em}
+li{margin:6px 0}
+.q{color:var(--muted);font-size:15px;margin:2px 0 4px}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}}
+</style>
+
+<main>
+<h1>共著者コメントへの回答：1段階モデルによる再解析</h1>
+<p class="date">2026年12月8日</p>
+
+<div class="lead">
+<p><strong>結論：</strong>モデルを1段階にまとめ、水温・塩分・濁りの残差 σk・河口からの距離の4つを1本のロジスティック回帰に入れました。3群に共通して最も大きい局所要因は<strong>河口からの距離</strong>で、どの群も「河口に近いほど出現しやすい」向きでした。<strong>塩分はコンブだけ</strong>、<strong>σk はマングローブだけ</strong>に効いています。単純なモデルにしても予測力は落ちず、同じ変数の MaxEnt と同等、ランダムフォレストより高くなりました。</p>
+</div>
+
+<img class="fig" src="reply_figs/onestage_effects.png" alt="各変数の効果の大きさ（オッズ比）">
+<p class="cap">図1　各変数の効果の大きさ。沿岸全体のばらつき 1 SD 分だけ値が増えたときの出現しやすさ（オッズ比）。点は中央値、線は95%区間（背景点の引き直し10回 × 1°格子単位のブートストラップ20回）。×1 より左は「値が大きいほど出現しにくい」、右は「出現しやすい」。</p>
+
+<h2>1　各変数の効果：距離は3群共通、塩分と濁りは群ごとに違う</h2>
+
+<div class="scroll"><table>
+<tr><th>変数</th><th>何を表すか</th><th>海草</th><th>マングローブ</th><th>コンブ</th></tr>
+<tr><td>河口からの距離<br>（1 SD ＝ 約3.2倍遠く）</td><td>河川とのつながり。近いほど淡水・土砂・栄養の影響を受けやすい</td><td class="n"><strong>×0.58</strong><br>（0.49–0.65）</td><td class="n"><strong>×0.58</strong><br>（0.49–0.66）</td><td class="n"><strong>×0.32</strong><br>（0.26–0.41）</td></tr>
+<tr><td>塩分<br>（1 SD ＝ 5.7 PSU）</td><td>陸から入った淡水の量（その場でどれだけ薄まったか）</td><td class="n">×1.08<br>（0.93–1.27）</td><td class="n">×0.99<br>（0.72–1.37）</td><td class="n"><strong>×2.14</strong><br>（1.69–3.00）</td></tr>
+<tr><td>濁りの残差 σk<br>（1 SD ＝ 濁度 約1.7倍）</td><td>濁度のうち塩分と水温で説明できない部分。河口付近の土砂・有機物と、海域由来の濁りの両方を含む</td><td class="n">×1.06<br>（0.92–1.22）</td><td class="n"><strong>×1.40</strong><br>（1.22–1.69）</td><td class="n">×0.92<br>（0.70–1.16）</td></tr>
+<tr><td>水温</td><td>気候。分布の範囲を決める</td><td class="n">最適 18.1 °C<br>（17.4–18.9）</td><td class="n">最適 29.1 °C<br>（26.6–33.6）</td><td class="n">最適 12.8 °C<br>（12.2–13.4）</td></tr>
+</table></div>
+<p class="cap">表1　変数の位置付けと効果（オッズ比、括弧内は95%区間）。太字は95%区間が1をまたがないもの。4つの変数を同時に入れているので、それぞれ「ほかの3つを固定したときの効果」です。変数どうしの相関は小さく（VIF 1.5以下）、効果を分けて読めます。</p>
+
+<ul>
+<li><strong>河口からの距離：</strong>3群とも「近いほど出現しやすい」。距離が約3倍になると、出現しやすさは海草とマングローブで約0.6倍、コンブで約0.3倍に下がります。水温を除けば、3群に共通して効いている唯一の変数です。</li>
+<li><strong>塩分：</strong>効いているのはコンブだけで、塩分が約6 PSU 高いと約2.1倍出現しやすくなります（低塩分の場所を避ける）。海草とマングローブでは効果がありません。</li>
+<li><strong>濁りの残差 σk：</strong>群全体で効いているのはマングローブだけで、塩分と水温から予想されるより濁った場所ほど出現しやすくなります（約1.4倍）。海草とコンブでは群全体では効果がありませんが、これは種ごとに向きが逆で打ち消し合っているためです（下記）。</li>
+<li><strong>水温：</strong>分布の範囲を決める最大の要因です（図2）。</li>
+</ul>
+
+<img class="fig" src="reply_figs/onestage_curves.png" alt="各変数に沿った出現しやすさ">
+<p class="cap">図2　各変数に沿った出現しやすさ（沿岸の平均的な値を 1 とし、ほかの変数は平均に固定）。帯は95%区間、縦軸は対数目盛です。</p>
+
+<h3>種ごとに見ても、距離の向きはそろっている</h3>
+<p>記録が30件以上ある19種（海草5種、マングローブ8種、コンブ6種）に同じモデルを当てました（付録 図A1）。</p>
+<ul>
+<li><strong>距離：</strong>19種すべてで「近いほど出現しやすい」向きで、17種では95%区間が1をまたぎません。</li>
+<li><strong>σk：</strong>種で向きが分かれます。アマモ類（<em>Zostera marina</em>、<em>Z. noltii</em>）と北大西洋のコンブ類（<em>Saccharina latissima</em>、<em>Laminaria</em> 2種）は濁った場所に多く、ポシドニア（<em>Posidonia oceanica</em>）とカジメ類（<em>Ecklonia cava</em>、<em>E. radiata</em>）は澄んだ場所に多い。海草とコンブで群全体の σk が0に近いのは、この打ち消し合いのためです。</li>
+<li><strong>塩分：</strong>地中海・北東大西洋・南オーストラリアなど塩分の高い海にだけいる種で、非常に大きく出ます（ポシドニア・オセアニカで ×487 など）。種の単位では「塩分が高い」と「その海域にいる」が分けられないためで、塩分の効果は群全体の値で読むのが適当です。</li>
+</ul>
+
+<h2>2　流量規制シナリオ：3群とも減り、主な経路は群で違う</h2>
+
+<img class="fig" src="reply_figs/onestage_scenarios.png" alt="流量規制シナリオ">
+<p class="cap">図3　(a) ダムによる流量の減少率と、沿岸の平均好適度の変化。(b) 50%減少時の変化を、水が澄むだけ（濁度の低下が σk を通じて効く）、河川とのつながりが弱まるだけ（実効的な距離が伸びる）、両方、に分けたもの。点は中央値、線は95%区間。</p>
+
+<ul>
+<li><strong>流量が減ると3群とも好適度が下がります。</strong>50%減で海草 −4.4%、マングローブ −7.6%、コンブ −4.1%、70%減でそれぞれ −6.1%、−11.2%、−5.3% です。</li>
+<li><strong>海草とコンブは、主に河川とのつながりが弱まることで下がります</strong>（距離の経路だけで −3.4%、−5.6%）。水が澄む経路は、海草 −1.0%、コンブ +1.4% で、どちらも95%区間が0をまたぎます。</li>
+<li><strong>マングローブは両方の経路で下がり、水が澄む経路のほうが大きくなります</strong>（σk の経路 −4.8%、距離の経路 −2.6%）。表1で σk がマングローブにだけ効いていたことと対応します。</li>
+<li>種ごとのモデルの平均では、50%減で3群とも −6.8%、70%減で −9.6%（海草）、−10.0%（マングローブ）、−9.5%（コンブ）です（付録 図A2）。海草とコンブで群全体より大きいのは、濁った水を好む種（アマモ類・北大西洋のコンブ類）が水が澄むと減るためです。</li>
+</ul>
+
+<div class="scroll"><table>
+<tr><th>沿岸の平均好適度の変化</th><th>海草</th><th>マングローブ</th><th>コンブ</th></tr>
+<tr><td>流量 30% 減</td><td class="n"><strong>−2.7%</strong>（−4.1〜−1.2）</td><td class="n"><strong>−4.3%</strong>（−5.6〜−3.3）</td><td class="n"><strong>−2.7%</strong>（−4.6〜−0.9）</td></tr>
+<tr><td>流量 50% 減</td><td class="n"><strong>−4.4%</strong>（−6.9〜−1.8）</td><td class="n"><strong>−7.6%</strong>（−9.8〜−5.7）</td><td class="n"><strong>−4.1%</strong>（−7.4〜−0.9）</td></tr>
+<tr><td>流量 70% 減</td><td class="n"><strong>−6.1%</strong>（−9.9〜−2.1）</td><td class="n"><strong>−11.2%</strong>（−14.8〜−8.3）</td><td class="n"><strong>−5.3%</strong>（−10.3〜−0.2）</td></tr>
+<tr><td>50% 減のうち、水が澄む経路だけ</td><td class="n">−1.0%（−3.6〜+1.6）</td><td class="n"><strong>−4.8%</strong>（−7.2〜−2.7）</td><td class="n">+1.4%（−2.2〜+5.5）</td></tr>
+<tr><td>50% 減のうち、距離の経路だけ</td><td class="n"><strong>−3.4%</strong>（−4.4〜−2.6）</td><td class="n"><strong>−2.6%</strong>（−3.5〜−2.0）</td><td class="n"><strong>−5.6%</strong>（−6.7〜−4.5）</td></tr>
+</table></div>
+<p class="cap">表2　流量規制による沿岸の平均好適度の変化（括弧内は95%区間）。太字は95%区間が0をまたがないもの。</p>
+
+<p>原稿の図の値（70%減で −8.3 / −6.0 / −3.1%）は2段階モデルの種ごとの平均で、さらに原稿 v5 ではコードの不具合で距離の経路が予測に入っていませんでした（修正済み）。原稿の値と直接比べられるのは種の平均で、1段階モデルでは上記のとおり約 −10%です。</p>
+
+<h2>3　いただいたコメントへの個別の回答</h2>
+<p>最初のコメントの論点から順に答えます。各項目の数値は、すべて今回の1段階モデルで計算し直したものです。</p>
+
+<h3>3.1　最初のコメント（変数の位置付け、プロセスの分離、1段階化、分類群）</h3>
+
+<h4>(1) 濁度・塩分・距離・流域面積の位置付けと、プロセスの分離</h4>
+<p>表1のように4つに整理しました：気候（水温）、陸から入った淡水（塩分）、濁りのうち塩分と水温で説明できない部分（σk）、河川とのつながり（距離）。1つのモデルに同時に入れているので、それぞれの係数を「ほかを固定したときの効果」として直接比べられます。</p>
+
+<h4>(2) 濁度から水温（海の環境）の影響を分ける</h4>
+<p>濁度（log Kd490）を塩分と水温で回帰した残差を σk としました。なお1段階モデルでは塩分と水温を同時に入れているので、σk の代わりに濁度そのものを入れても、当てはまりも濁度の係数も同じになります。分離はモデルの中で自動的に行われ、σk を使って変わるのは塩分の係数の意味だけです（「濁りを通じた分も含めた塩分の効果」になる）。濁度の変動のうち、気候だけで説明できる部分は約19%、河川（距離と流量）だけで説明できる部分は約23%でした。</p>
+
+<h4>(3) 残差 ~ 流域面積 + 河口からの距離（掛け算で）</h4>
+<p>σk は河口から離れるほど下がり（r = −0.45）、距離と流量の対数の和（掛け算の形）で σk の変動の約2割（R² 0.22）を説明します。σk は塩分でとらえきれない河口付近の濁りを含んでいる、ということです。</p>
+
+<h4>(4) 流域面積（流入する栄養の総量）</h4>
+<p>流量と流域面積を1段階モデルに加えて確かめました。流量の大きい河川の近くほど、コンブと海草はやや少なくなります（流量 1 SD あたり ×0.70、×0.82。95%区間は1をまたがない）。マングローブでは効果がありません。流域面積はコンブで ×0.62 で、ほかは効果なしでした。ただし予測力はほとんど上がらず（AUC +0.005以下）、距離・塩分・σk の効果も変わりません。「栄養が多いほど増える」向きではないので、大河川のプルーム（淡水・土砂）の影響と考えています。</p>
+
+<h4>(5) 流域の植生・農地の割合</h4>
+<p>今回は入れていません。流域面積・流量そのものの効果が小さく予測力も上がらないこと、全球の流域土地被覆データの整備が別途必要なことから、優先度を下げました。</p>
+
+<h4>(6) 距離の形（逆数や掛け算）</h4>
+<p>log(D+1)（本解析）、1/(D+1)、exp(−D/50 km) を比べました。exp は同じ予測力、1/(D+1) は海草とコンブでわずかに低い程度（AUC −0.012、−0.015）で、どの形でも向きは同じです。ロジスティック回帰は出現しやすさ（オッズ）に掛け算で効くので、ご指摘の「掛け算」の形になっています。</p>
+
+<h4>(7) モデルの手順（2つのモデルは別々か、2つ目は背景の範囲を制限しているのか）</h4>
+<p>ご理解のとおりです。これまでは、1つ目のモデル（水温と緯度で分布の範囲）と、2つ目のモデル（背景点を在データと同じ水温・緯度の範囲に限って局所要因）を別々に当て、掛け合わせていました。今回は1段階にまとめました。予測力は、空間ブロック交差検証の AUC で海草 0.76、マングローブ 0.87、コンブ 0.91 で、同じ変数を使った MaxEnt（0.74、0.87、0.90）と同等です。背景点を気候でそろえても（これまでの2つ目に相当）、向きと大きさはほぼ同じでした（距離 ×0.56、×0.58、×0.38、コンブの塩分 ×1.83）。例外はマングローブの塩分で、気候をそろえると ×0.65（塩分が高いほど少ない）になります。</p>
+
+<h4>(8) 3群を同じ緯度帯で比べたい</h4>
+<p>マングローブとコンブは分布が重ならないので、同じ緯度帯での比較はできません。代わりに、すべての変数を沿岸全体の平均0・標準偏差1にそろえたので、群どうしで効果の大きさを直接比べられます（図1）。</p>
+
+<h4>(9) カジメ、ホンダワラ類</h4>
+<p>カジメ <em>Ecklonia cava</em>（Akita et al. 2020 に従い <em>E. kurome</em>・<em>E. stolonifera</em> を含む）を加えました。記録が非常に多いため、偏りを抑えるよう1種あたり100件を上限にしています。カジメでも距離の効果は他のコンブ類と同じ向きです（×0.27）。ホンダワラ類は見送りました。属としては多様すぎ、タマハハキモクは各地に移入して分布が広がっている途中なので、環境との対応を読むモデルには向きにくいと判断しました。</p>
+
+<h3>3.2　2番目のコメント（構造モデル）</h3>
+
+<h4>(10) exp(−距離) の形</h4>
+<p>exp(−D/L) の減衰距離 L を、当てはまりが最もよくなる値として推定しました。海草とマングローブで約20〜50 km、コンブで100〜200 km です。マングローブと海草は河口のすぐ近く、コンブはもっと広い範囲で河川の影響を受けている、と読めます。</p>
+
+<h4>(11) 塩分 = b0 + b1·B·exp(−b2·D)</h4>
+<p>b0 を沖合の塩分から IDW で求めて当てはめました。河口から離れると塩分の低下は小さくなります（中央値で河口付近 0.15 PSU、100 km 以遠でほぼ0）。ただし流域面積では説明できず（p = 0.60）、全体の R² は約0.05でした。全球の塩分データ（約9 km の気候値）では、河口ごとのプルームを解像できません。このため距離は独立の変数として入れました（今回のご提案のとおり）。</p>
+
+<h4>(12) SDM には水温・σk・塩分だけを入れ、距離は入れない案</h4>
+<p>距離を外すと、予測力は3群とも下がります（AUC −0.03〜−0.05、背景点の引き直し10回すべて）。このとき距離の効果は塩分ではなく σk に吸収され、σk の効果が3群とも正になります。距離は独立に入れる必要があります。</p>
+
+<h4>(13) σk ＝ 海域由来の栄養とみなせるか</h4>
+<p>σk は河口から離れるほど下がる（(3) のとおり）ので、純粋に海域由来とは言えません。「塩分と水温で説明できない濁り」と呼ぶのが正確です。</p>
+
+<h3>3.3　3番目のコメント（σk の定義に温度依存を入れる）</h3>
+<h4>(14) 塩分×水温の交互作用を加える案、水温だけで回帰する案</h4>
+<p>どちらでも σk の効果はほぼ同じで（マングローブ ×1.36、×1.44。本解析は ×1.40。海草とコンブは効果なし）、予測力も変わりません。(2) のとおり、1段階モデルでは σk の定義を変えても当てはまりはほぼ変わらず、変わるのは塩分の係数の読み方だけです。交互作用の係数は「暖かい海ほど陸由来の濁りが強い」という、分解の予想とは逆の向きでした。熱帯の河川が土砂や有機物を多く運ぶという地域差を拾っていると考えられるため、本解析では交互作用を入れていません。</p>
+
+<h3>3.4　最新のコメント（距離は独立、1段階、個々の効果）</h3>
+<p>1・2章がその回答です。予測力も下がっていません。同じ変数・同じデータに柔軟なモデル（ランダムフォレスト）を当てると、空間ブロック交差検証の AUC は海草 0.73、マングローブ 0.86、コンブ 0.86 で、ロジスティック回帰（0.76、0.87、0.91）より低くなりました（3群 × 背景点10回の30通りのうち29通りでロジスティック回帰が上）。</p><p>効果の向きは、距離（3群で負）、コンブの塩分（正）、マングローブの σk（正）がランダムフォレストでも同じでした。違ったのは、海草とコンブの σk（ランダムフォレストでは正）と海草の塩分（同じく正）です。ランダムフォレストは交互作用を含むので、種や海域で向きが逆になる σk（1章）を、平均すると正として拾っていると考えられます。</p>
+
+<h2>4　方法</h2>
+<ul>
+<li><strong>データ：</strong>在データは海草593件、マングローブ706件、コンブ504件（水深100 m以浅、1種あたり100件まで）。背景点は沿岸から1,183点を10回引き直しました。環境値は Bio-ORACLE（水温、塩分、Kd490）、河口からの距離は HydroRIVERS の河口までの海上距離です。</li>
+<li><strong>モデル：</strong>在データと背景点のロジスティック回帰です。背景点は在データの合計と同じ重みにしました。説明変数は水温（2次の項を含む）・塩分・σk・log10(距離+1) で、どれも沿岸全体の平均0・標準偏差1にそろえています。種ごとのモデルは記録が30〜100件と少なく推定が発散するため、全モデルで弱い事前分布（Cauchy、尺度2.5；Gelman et al. 2008）をつけて推定しました。距離・塩分・σk の群全体の効果は、事前分布をつけてもつけなくても、標準化係数で0.03以下しか変わりません。</li>
+<li><strong>比較したモデル：</strong>同じ変数・同じデータで MaxEnt（maxnet、lqph、regmult 2）とランダムフォレスト（ranger、500本、在データを背景点の合計と同じ重みに）を当て、予測力と効果の向きを比べました。</li>
+<li><strong>不確かさ：</strong>背景点の引き直し10回 × 1°格子単位のブートストラップ20回から求めました。予測力は、経度で4つに分けた空間ブロック交差検証の AUC です。</li>
+<li><strong>シナリオ：</strong>原稿と同じ設定です。流量の減少率を f、河口からの距離を d として、濁度を (1 − f·e<sup>−d/50 km</sup>) 倍、実効的な距離を (1 + f·e<sup>−d/50 km</sup>) 倍にしました。塩分と水温は変えていません。予測は河口から275 km以内の沿岸の全格子（13,707）で行いました。</li>
+</ul>
+
+<h2>付録</h2>
+<img class="fig" src="reply_figs/onestage_sp_effects.png" alt="種ごとの効果">
+<p class="cap">図A1　種ごとの効果（オッズ比、1 SD あたり）。◆は群全体のモデル。1/30〜30 の外は端で切っています（ポシドニア・オセアニカの塩分は ×487）。</p>
+<img class="fig" src="reply_figs/onestage_sp_scenarios.png" alt="種ごとの流量規制シナリオ">
+<p class="cap">図A2　種ごとの流量規制シナリオ。細線は各種、太線は種の平均（帯は95%区間）、破線は群全体のモデル。</p>
+<img class="fig" src="reply_figs/onestage_map.png" alt="1段階モデルによる好適度の地図" style="max-width:560px">
+<p class="cap">図A3　1段階モデルによる現在の好適度（背景点の引き直し10回の中央値）。</p>
+</main>

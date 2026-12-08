@@ -39,39 +39,13 @@ source("R/onestage_lib.R")
 runs <- list_draws(root)
 message(sprintf("%d background draws, %d bootstrap resamples each", length(runs), N_BOOT))
 
-L_PLUME <- 50
-SCEN <- data.frame(
-  name = c("Baseline", "Kd490_only", "Dist_only", "Combined_30", "Combined_50", "Combined_70"),
-  f    = c(0, 0.5, 0.5, 0.3, 0.5, 0.7),
-  kd   = c(FALSE, TRUE, FALSE, TRUE, TRUE, TRUE),
-  dk   = c(FALSE, FALSE, TRUE, TRUE, TRUE, TRUE))
-
-# World grid as PART 7 uses it (depth-filtered), restricted to the coast
-grid0 <- readRDS(file.path(runs[1], "rds", "sc_results.rds"))$Baseline
-ct    <- readRDS(file.path(runs[1], "rds", "coast_thresh.rds"))
-grid0 <- grid0[grid0$dist_km_baseline <= ct, c("lon", "lat", "SST", "Salinity", "Kd490", "dist_km")]
-grid0 <- grid0[stats::complete.cases(grid0), ]
-message(sprintf("coastal cells: %d (distance ≤ %.0f km)", nrow(grid0), ct))
-
-scen_grid <- function(g, s) {
-  decay <- exp(-g$dist_km / L_PLUME)
-  if (s$kd) g$Kd490   <- pmax(g$Kd490 * (1 - s$f * decay), 1e-4)
-  if (s$dk) g$dist_km <- g$dist_km * (1 + s$f * decay)
-  g
-}
-TERMS <- c("(Intercept)", "z_SST", "I(z_SST^2)", "z_Salinity", "z_sigk", "z_log_dist")
-design <- function(g, P) {
-  g$log_dist <- log10(g$dist_km + 1)
-  g$sigk     <- log(pmax(g$Kd490, 1e-6)) - as.numeric(predict(P$sigk_model, newdata = g))
-  g <- P$z(g)
-  cbind(1, g$z_SST, g$z_SST^2, g$z_Salinity, g$z_sigk, g$z_log_dist)
-}
+grid0 <- load_grid(runs[1])
+message(sprintf("coastal cells: %d (distance ≤ %.0f km)", nrow(grid0), attr(grid0, "coast_thresh")))
 
 reps <- list(); cellp <- list(); coef_chk <- list()
 for (d in runs) {
   P <- prep(d); set.seed(P$seed)       # same RNG stream as R/08 → same resamples
-  X <- lapply(seq_len(nrow(SCEN)), function(i) design(scen_grid(grid0, SCEN[i, ]), P))
-  names(X) <- SCEN$name
+  X <- scen_designs(grid0, P)
   for (tp in ECO) {
     df <- make_df(P, tp)
     for (b in 0:N_BOOT) {
