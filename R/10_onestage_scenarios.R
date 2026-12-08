@@ -8,12 +8,16 @@
 # coastal background). This script re-runs PART 7 of blue_carbon_full.R with
 # that model in place of the two-stage MaxEnt:
 #
-#   scenario       f     Kd490 pathway              distance pathway
-#   Kd490_only    0.5   Kd490 × (1 − f e^(−d/L))   —
-#   Dist_only     0.5   —                          d × (1 + f e^(−d/L))
-#   Combined_30   0.3   both
-#   Combined_50   0.5   both
-#   Combined_70   0.7   both                       (L = 50 km)
+#   scenario       f     Kd490 pathway              distance pathway        discharge pathway
+#   Kd490_only    0.5   Kd490 × (1 − f e^(−d/L))   —                       —
+#   Dist_only     0.5   —                          d × (1 + f e^(−d/L))    —
+#   Q_only        0.5   —                          —                       Q × (1 − f e^(−d/L))
+#   Combined_30   0.3   all three
+#   Combined_50   0.5   all three
+#   Combined_70   0.7   all three                  (L = 50 km)
+#   Combined_50_noQ      Kd490 + distance only (the two pathways of manuscript v5)
+#   Q_only_nodecay, Combined_50_nodecay: discharge × (1 − f) in every cell
+# (discharge is a predictor since 2026-12-08, so a flow reduction must lower it)
 #
 # Kd490 is not a predictor here; a clearer plume lowers σk (the part of
 # log Kd490 not explained by salinity and SST), which is how the Kd490 pathway
@@ -59,6 +63,7 @@ for (d in runs) {
       if (b == 0) {
         cellp[[length(cellp) + 1]] <- data.frame(seed = P$seed, Type = tp, cell = seq_len(nrow(grid0)),
           base = p$Baseline, d_kd = p$Kd490_only - p$Baseline, d_dist = p$Dist_only - p$Baseline,
+          d_q = p$Q_only - p$Baseline,
           d30 = p$Combined_30 - p$Baseline, d50 = p$Combined_50 - p$Baseline, d70 = p$Combined_70 - p$Baseline)
       }
       coef_chk[[length(coef_chk) + 1]] <- data.frame(seed = P$seed, boot = b, Type = tp,
@@ -85,7 +90,7 @@ summ <- reps |> dplyr::filter(scenario != "Baseline") |>
 write.csv(summ, file.path(root, "onestage_scen_summary.csv"), row.names = FALSE)
 
 maps <- dplyr::bind_rows(cellp) |> dplyr::group_by(Type, cell) |>
-  dplyr::summarise(dplyr::across(c(base, d_kd, d_dist, d30, d50, d70), median), .groups = "drop") |>
+  dplyr::summarise(dplyr::across(c(base, d_kd, d_dist, d_q, d30, d50, d70), median), .groups = "drop") |>
   dplyr::mutate(lon = grid0$lon[cell], lat = grid0$lat[cell], dist_km = grid0$dist_km[cell])
 saveRDS(maps, file.path(root, "onestage_maps.rds"))
 

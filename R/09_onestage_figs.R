@@ -38,7 +38,7 @@ p1 <- ggplot(e, aes(est, term, colour = Type, group = factor(Type, levels = rev(
   scale_x_continuous(breaks = log(br), labels = paste0("×", br),
                      sec.axis = sec_axis(~., name = F$coef_x)) +
   labs(x = F$or_x, y = NULL) + F$th
-save2(p1, "onestage_effects", 150, 85)
+save2(p1, "onestage_effects", 150, 100)
 
 # ── response curves on the original scale ───────────────────────────────────
 s0 <- sc |> dplyr::group_by(var) |> dplyr::summarise(mean = mean(mean), sd = mean(sd))
@@ -47,16 +47,16 @@ w  <- tidyr::pivot_wider(cf, id_cols = c(seed, boot, Type), names_from = term, v
 cv <- curve_df(as.data.frame(w), mu, sdv) |>
   dplyr::group_by(Type, var, x) |>
   dplyr::summarise(med = median(rel), lo = quantile(rel, .025), hi = quantile(rel, .975), .groups = "drop") |>
-  dplyr::mutate(Type = F$ty(Type), x = ifelse(var == "log_dist", 10^x - 1, x),
+  dplyr::mutate(Type = F$ty(Type), x = back_x(var, x),
                 var = factor(F$curve_lab[var], levels = F$curve_lab))
 p2 <- ggplot(cv, aes(x, med, colour = Type, fill = Type)) +
   geom_hline(yintercept = 1, colour = "grey55", linewidth = 0.3) +
   geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.18, colour = NA) +
   geom_line(linewidth = 0.9) +
-  facet_wrap(~var, scales = "free_x", nrow = 1) +
+  facet_wrap(~var, scales = "free_x", nrow = 2) +
   scale_colour_manual(values = F$pal, name = NULL) + scale_fill_manual(values = F$pal, name = NULL) +
   scale_y_log10(breaks = c(0.01, 0.1, 1, 10), labels = c("0.01", "0.1", "1", "10")) +
   coord_cartesian(ylim = c(0.005, 20)) +
   labs(x = NULL, y = F$rel_y) + F$th + dist_axis()
-save2(p2, "onestage_curves", 175, 72)
+save2(p2, "onestage_curves", 175, 125)
 message("figures → ", out)

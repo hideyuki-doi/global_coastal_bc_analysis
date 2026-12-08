@@ -9,7 +9,8 @@
 # acceptable. So: logistic regression, presences against the whole coastal
 # background, with
 #     SST (linear + quadratic: the thermal niche is unimodal),
-#     salinity, σk (log Kd490 not explained by salinity and SST), log10 distance.
+#     salinity, σk (log Kd490 not explained by salinity and SST), log10 distance,
+#     log10 discharge of the nearest river mouth (added 2026-12-08).
 # Predictors are standardised on the coastal background (mean 0, SD 1), so a
 # coefficient is the change in log-odds per SD of the coast's range, the same
 # scale for every variable and ecosystem.
@@ -43,15 +44,16 @@ for (d in runs) {
       # thermal optimum (°C) from the quadratic, back on the original scale
       topt <- if (cf[["I(z_SST^2)"]] < 0) P$mu[["SST"]] - cf[["z_SST"]] / (2 * cf[["I(z_SST^2)"]]) * P$sd[["SST"]] else NA
       coefs[[length(coefs) + 1]] <- data.frame(seed = P$seed, boot = b, Type = tp,
-        term = c("SST (linear)", "SST (quadratic)", "Salinity", "sigk", "log_dist"),
-        estimate = unname(cf[c("z_SST","I(z_SST^2)","z_Salinity","z_sigk","z_log_dist")]),
+        term = c("SST (linear)", "SST (quadratic)", "Salinity", "sigk", "log_dist", "log_discharge"),
+        estimate = unname(cf[c("z_SST","I(z_SST^2)","z_Salinity","z_sigk","z_log_dist","z_log_discharge")]),
         T_opt = topt)
     }
     # same model, climate-matched background, no SST (stage-2 analogue)
     dm <- make_df(P, tp, matched = TRUE)
     cm <- coef(fit(dm, FORM2))
     matched[[length(matched) + 1]] <- data.frame(seed = P$seed, Type = tp,
-      term = c("Salinity", "sigk", "log_dist"), estimate = unname(cm[c("z_Salinity","z_sigk","z_log_dist")]))
+      term = c("Salinity", "sigk", "log_dist", "log_discharge"),
+      estimate = unname(cm[c("z_Salinity","z_sigk","z_log_dist","z_log_discharge")]))
     # spatial-block CV: GLM vs MaxEnt on the same variables
     blk <- as.integer(cut(df$lon, seq(-180, 180, length.out = 5), include.lowest = TRUE))
     a <- sapply(sort(unique(blk)), function(k) {

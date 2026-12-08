@@ -63,7 +63,7 @@ p1 <- ggplot(e, aes(est_c, who, colour = Type)) +
   coord_cartesian(xlim = LIM) +
   labs(x = F$or_x, y = NULL) + F$th +
   theme(axis.text.y = element_text(face = face_of, size = 8))
-save2(p1, "onestage_sp_effects", 180, 135)
+save2(p1, "onestage_sp_effects", 190, 135)
 
 # ── per-species scenarios ────────────────────────────────────────────────────
 gx <- c(Baseline = 0, Combined_30 = 30, Combined_50 = 50, Combined_70 = 70)
@@ -105,7 +105,7 @@ if (F$EN) {
   weco <- eco |> dplyr::filter(boot == 0) |> dplyr::group_by(Type, term) |>
     dplyr::summarise(estimate = median(estimate), .groups = "drop") |>
     tidyr::pivot_wider(names_from = term, values_from = estimate)
-  fxc <- function(d) dplyr::mutate(d, Type = F$ty(Type), x = ifelse(var == "log_dist", 10^x - 1, x),
+  fxc <- function(d) dplyr::mutate(d, Type = F$ty(Type), x = back_x(var, x),
                                    var = factor(F$curve_lab[var], levels = F$curve_lab))
   c_sp <- fxc(curve_df(as.data.frame(wsp), mu, sdv)); c_ec <- fxc(curve_df(as.data.frame(weco), mu, sdv))
   p3 <- ggplot(mapping = aes(x, rel)) +
@@ -117,8 +117,10 @@ if (F$EN) {
     scale_y_log10(breaks = c(0.01, 1, 100), labels = c("0.01", "1", "100")) +
     coord_cartesian(ylim = c(1e-3, 1e3)) +
     labs(x = NULL, y = F$rel_y, caption = "Thin lines: species; thick: ecosystem model") + F$th +
-    ggh4x::facetted_pos_scales(x = list(var == levels(c_sp$var)[4] ~ scale_x_log10(breaks = c(1, 10, 100))))
-  save2(p3, "onestage_sp_curves", 180, 130)
+    ggh4x::facetted_pos_scales(x = list(var == levels(c_sp$var)[4] ~ scale_x_log10(breaks = c(1, 10, 100)),
+                                        var == levels(c_sp$var)[5] ~ scale_x_log10(breaks = c(10, 100, 1000, 10000),
+                                                                                   labels = c("10", "100", "1000", "10⁴"))))
+  save2(p3, "onestage_sp_curves", 200, 130)
 
   # ── maps: predicted suitability and records per species ────────────────────
   world <- rnaturalearth::ne_countries(scale = "medium", returnclass = "sf")

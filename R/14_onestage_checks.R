@@ -6,17 +6,19 @@
 # Every question raised in the comments, re-asked with the model now used
 # (R/onestage_lib.R), so the answers no longer lean on the two-stage MaxEnt:
 #
-#   main        SST + SST² + S + σk + log D
+#   main        SST + SST² + S + σk + log D + log Q   (Q = discharge, in the main model since 2026-12-08)
 #   dist_inv    1/(D+1) for log D           (comment 1: radial dilution)
 #   dist_exp    exp(−D/L), L profiled       (comment 2: movement kernel)
-#   plus_Q      + log discharge             (comment 1: catchment = total input)
-#   plus_B      + log catchment area
+#   plus_B      + log catchment area        (comment 1: catchment = total input)
 #   sigk_STx    σk from log K ~ S·T         (comment 3: temperature-dependent decay)
 #   sigk_T      σk from log K ~ T
 #   logK        raw log Kd490 for σk        (no turbidity decomposition)
-#   no_dist     SST + SST² + S + σk         (comment 2: D only through S)
-#   no_sigk     SST + SST² + S + log D
+#   no_dist     main without log D          (comment 2: D only through S)
+#   no_sigk     main without σk
+#   no_Q        main without log Q          (the model of the first 2026-12-08 report)
 #
+# Besides CV AUC, the in-sample D² (1 − deviance / null deviance) of the full
+# data is kept per spec, so the specs can be compared by explained deviance.
 # Ten background draws × N_BOOT 1° cell bootstraps for the coefficients;
 # spatial-block CV AUC (four longitude blocks) per draw. Outputs in <root>:
 # onestage_checks_coef.csv, onestage_checks_auc.csv, onestage_checks_L.csv
@@ -63,17 +65,18 @@ make_dfx <- function(P, tp) {
 }
 
 base <- "presence ~ z_SST + I(z_SST^2) + z_Salinity"
+Q <- "+ z_log_discharge"
 SPECS <- list(
-  main     = paste(base, "+ z_sigk + z_log_dist"),
-  dist_inv = paste(base, "+ z_sigk + z_inv_dist"),
-  dist_exp = paste(base, "+ z_sigk + z_exp_dist"),
-  plus_Q   = paste(base, "+ z_sigk + z_log_dist + z_log_discharge"),
-  plus_B   = paste(base, "+ z_sigk + z_log_dist + z_log_upstream"),
-  sigk_STx = paste(base, "+ z_sigk_STx + z_log_dist"),
-  sigk_T   = paste(base, "+ z_sigk_T + z_log_dist"),
-  logK     = paste(base, "+ z_logK + z_log_dist"),
-  no_dist  = paste(base, "+ z_sigk"),
-  no_sigk  = paste(base, "+ z_log_dist"))
+  main     = paste(base, "+ z_sigk + z_log_dist", Q),
+  dist_inv = paste(base, "+ z_sigk + z_inv_dist", Q),
+  dist_exp = paste(base, "+ z_sigk + z_exp_dist", Q),
+  plus_B   = paste(base, "+ z_sigk + z_log_dist", Q, "+ z_log_upstream"),
+  sigk_STx = paste(base, "+ z_sigk_STx + z_log_dist", Q),
+  sigk_T   = paste(base, "+ z_sigk_T + z_log_dist", Q),
+  logK     = paste(base, "+ z_logK + z_log_dist", Q),
+  no_dist  = paste(base, "+ z_sigk", Q),
+  no_sigk  = paste(base, "+ z_log_dist", Q),
+  no_Q     = paste(base, "+ z_sigk + z_log_dist"))
 SPECS <- lapply(SPECS, as.formula)
 
 coefs <- list(); aucs <- list(); Lprof <- list()
@@ -83,7 +86,9 @@ for (d in runs) {
     df  <- make_dfx(P, tp)
     blk <- as.integer(cut(df$lon, seq(-180, 180, length.out = 5), include.lowest = TRUE))
     bs  <- lapply(seq_len(N_BOOT), function(b) boot_cells(df))   # same resamples for every spec
+    dev0 <- deviance(fit(df, presence ~ 1))
     for (sp in names(SPECS)) {
+      d2 <- 1 - deviance(fit(df, SPECS[[sp]])) / dev0
       for (b in 0:N_BOOT) {
         dd <- if (b == 0) df else bs[[b]]
         cf <- coef(fit(dd, SPECS[[sp]]))
@@ -95,14 +100,14 @@ for (d in runs) {
         if (length(unique(te$presence)) < 2) return(NA)
         auc_of(te$presence, predict(fit(tr, SPECS[[sp]]), te, type = "response"))
       })
-      aucs[[length(aucs) + 1]] <- data.frame(spec = sp, seed = P$seed, Type = tp, auc = mean(au, na.rm = TRUE))
+      aucs[[length(aucs) + 1]] <- data.frame(spec = sp, seed = P$seed, Type = tp, auc = mean(au, na.rm = TRUE), d2 = d2)
     }
     # profile of the decay length L in exp(−D/L): log-likelihood of the plain fit
     for (L in c(2, 5, 10, 20, 50, 100, 200, 500)) {
       dd <- df; e <- exp(-dd$dist_km / L)
       dd$z_e <- (e - mean(exp(-P$bg$dist_km / L))) / sd(exp(-P$bg$dist_km / L))
       dd$w_ <- ifelse(dd$presence == 1, 1, sum(dd$presence == 1) / sum(dd$presence == 0))
-      m <- suppressWarnings(glm(presence ~ z_SST + I(z_SST^2) + z_Salinity + z_sigk + z_e,
+      m <- suppressWarnings(glm(presence ~ z_SST + I(z_SST^2) + z_Salinity + z_sigk + z_e + z_log_discharge,
                                 data = dd, family = binomial, weights = w_))
       Lprof[[length(Lprof) + 1]] <- data.frame(seed = P$seed, Type = tp, L = L, deviance = deviance(m))
     }
@@ -114,10 +119,14 @@ write.csv(coefs, file.path(root, "onestage_checks_coef.csv"), row.names = FALSE)
 write.csv(aucs,  file.path(root, "onestage_checks_auc.csv"), row.names = FALSE)
 write.csv(Lprof, file.path(root, "onestage_checks_L.csv"), row.names = FALSE)
 
-message("\nCV AUC (median over draws) and Δ vs main (median of paired differences):")
-au <- aucs |> dplyr::group_by(seed, Type) |> dplyr::mutate(d = auc - auc[spec == "main"]) |> dplyr::ungroup() |>
+message("\nCV AUC and in-sample D² (median over draws), Δ vs main (median and range of paired differences):")
+au <- aucs |> dplyr::group_by(seed, Type) |>
+  dplyr::mutate(d = auc - auc[spec == "main"], dd2 = d2 - d2[spec == "main"]) |> dplyr::ungroup() |>
   dplyr::group_by(spec, Type) |> dplyr::summarise(d_min = round(min(d), 3), d_max = round(max(d), 3),
-                                                  auc = round(median(auc), 3), d_med = round(median(d), 3), .groups = "drop")
+                                                  dd2_min = round(min(dd2), 3), dd2_max = round(max(dd2), 3),
+                                                  auc = round(median(auc), 3), d_med = round(median(d), 3),
+                                                  d2 = round(median(d2), 3), dd2_med = round(median(dd2), 3),
+                                                  .groups = "drop")
 print(as.data.frame(au), right = FALSE)
 message("\nodds ratios per coastal SD, median [95%] (* = excludes 1):")
 cs <- coefs |> dplyr::filter(!grepl("SST", term)) |> dplyr::group_by(spec, Type, term) |>

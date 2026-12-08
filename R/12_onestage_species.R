@@ -7,7 +7,7 @@
 # FigSup_SpeciesPred, FigSup_SpeciesMap AUCs, FigSc2b species band). Every
 # species with ≥ 30 presences (after the per-species cap of 100) gets the same
 # model as its ecosystem (R/onestage_lib.R: SST + SST², salinity, σk, log10
-# distance), fitted against the same whole-coast background, on the same
+# distance, log10 discharge), fitted against the same whole-coast background, on the same
 # standardised scale — so a species' coefficient reads exactly like the
 # ecosystem one. Uncertainty: ten background draws × N_BOOT 1-degree-cell
 # bootstraps. Scenarios as R/10. A thinned refit (one presence per 1° cell)
@@ -29,7 +29,8 @@ runs  <- list_draws(root)
 grid0 <- load_grid(runs[1])
 auc_of <- function(y, p) as.numeric(pROC::auc(y, p, quiet = TRUE))
 TERM_LAB <- c(z_SST = "SST (linear)", `I(z_SST^2)` = "SST (quadratic)",
-              z_Salinity = "Salinity", z_sigk = "sigk", z_log_dist = "log_dist")
+              z_Salinity = "Salinity", z_sigk = "sigk", z_log_dist = "log_dist",
+              z_log_discharge = "log_discharge")
 
 coefs <- list(); aucs <- list(); scen <- list(); cellp <- list(); thin <- list()
 for (d in runs) {
@@ -85,7 +86,7 @@ message(sprintf("\nfits: %d; not converged: %d; any |coef| > 10: %d",
   dplyr::n_distinct(coefs[, c("seed","boot","species")]),
   dplyr::n_distinct(coefs[!coefs$converged, c("seed","boot","species")]),
   dplyr::n_distinct(coefs[coefs$max_abs > 10, c("seed","boot","species")])))
-or <- coefs |> dplyr::filter(term %in% c("log_dist", "Salinity", "sigk")) |>
+or <- coefs |> dplyr::filter(term %in% c("log_dist", "Salinity", "sigk", "log_discharge")) |>
   dplyr::group_by(Type, species, term) |>
   dplyr::summarise(OR = exp(median(estimate[boot == 0])), lo = exp(quantile(estimate, .025)),
                    hi = exp(quantile(estimate, .975)), .groups = "drop") |>
@@ -99,7 +100,7 @@ tab <- or |> dplyr::left_join(au, by = c("Type", "species")) |> dplyr::left_join
   dplyr::arrange(match(Type, ECO), dplyr::desc(n))
 write.csv(tab, file.path(root, "onestage_sp_summary.csv"), row.names = FALSE)
 message("\nodds ratio per coastal SD, median [95%] (* = interval excludes 1):")
-print(as.data.frame(tab[, c("Type","species","n","log_dist","Salinity","sigk","T_opt","auc")]), right = FALSE)
+print(as.data.frame(tab[, c("Type","species","n","log_dist","Salinity","sigk","log_discharge","T_opt","auc")]), right = FALSE)
 
 message("\nspecies-mean % change in mean coastal suitability (95% over draws × bootstrap):")
 sm <- scen |> dplyr::filter(scenario != "Baseline") |>
@@ -111,7 +112,7 @@ print(as.data.frame(sm))
 write.csv(sm, file.path(root, "onestage_sp_scen_summary.csv"), row.names = FALSE)
 
 message("\nthinned vs full (bootstrap 0, median over draws): sign agreement for distance / salinity / σk")
-th <- dplyr::bind_rows(thin) |> dplyr::filter(term %in% c("log_dist", "Salinity", "sigk")) |>
+th <- dplyr::bind_rows(thin) |> dplyr::filter(term %in% c("log_dist", "Salinity", "sigk", "log_discharge")) |>
   dplyr::group_by(Type, species, term) |> dplyr::summarise(full = median(full), thinned = median(thinned), .groups = "drop")
 print(as.data.frame(th |> dplyr::group_by(term) |>
   dplyr::summarise(same_sign = sum(sign(full) == sign(thinned)), n = dplyr::n(),

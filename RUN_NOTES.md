@@ -31,12 +31,24 @@ One-stage main analysis (after the ten struct draws in `output_bgseeds/` exist;
 each step takes seconds to minutes):
 
 ```bash
-OMP_NUM_THREADS=4 BC_N_BOOT=20 Rscript R/08_onestage_glm.R output_bgseeds        # effects, CV AUC
-OMP_NUM_THREADS=4 BC_N_BOOT=20 Rscript R/10_onestage_scenarios.R output_bgseeds  # regulation scenarios
-Rscript R/09_onestage_figs.R output_bgseeds doc/reply_figs                       # effect figures (ja)
-Rscript R/11_onestage_scenario_figs.R output_bgseeds output_onestage en          # scenario + map (en)
-Rscript R/11_onestage_scenario_figs.R output_bgseeds doc/reply_figs ja
+export OMP_NUM_THREADS=4 BC_N_BOOT=20
+Rscript R/08_onestage_glm.R output_bgseeds          # effects, CV AUC
+Rscript R/10_onestage_scenarios.R output_bgseeds    # regulation scenarios (after 08)
+Rscript R/12_onestage_species.R output_bgseeds      # species models
+Rscript R/14_onestage_checks.R output_bgseeds       # co-author's alternatives
+Rscript R/15_onestage_rf.R output_bgseeds           # random forest check
+BC_CORES=10 Rscript R/16_onestage_importance.R output_bgseeds   # importance (Shapley D²), ~5 min on 10 cores
+for L in "output_onestage en" "doc/reply_figs ja"; do
+  for f in 09_onestage_figs 11_onestage_scenario_figs 13_onestage_species_figs 17_onestage_importance_figs; do
+    Rscript R/$f.R output_bgseeds $L; done; done
 ```
+
+The scripts are independent except 10 after 08 (10 checks it reproduces 08's
+coefficients). On the RTX server call the env's R directly
+(`~/miniforge3/envs/gcbc/bin/Rscript`; `/usr/bin/Rscript` lacks `arm`) and, for
+the map figures (R/11, R/13), export `PROJ_DATA=$HOME/miniforge3/envs/gcbc/share/proj`
+and `GDAL_DATA=$HOME/miniforge3/envs/gcbc/share/gdal` — without an activated env
+sf cannot find proj.db.
 
 Budget: the main pipeline as before, plus 10–20 min for PART 8 (≈165 maxnet
 fits: 3 ecosystems × 11 model specifications × 5 fits each).
@@ -74,6 +86,7 @@ maxnet 0.1.4, xgboost 3.4.2.1, ranger 0.18.0; EOT20 tides present).
 | 2026-12-07 | one-stage logistic model, ten draws × 20 cell bootstraps (`R/08_onestage_glm.R`) | done | §3o |
 | 2026-12-08 | **main design switched to one-stage**; scenarios recomputed (`R/10_onestage_scenarios.R`, figures `R/11_onestage_scenario_figs.R`) | done | §3o; `output_onestage/`, reply 4 |
 | 2026-12-08 | all one-stage fits → bayesglm (Cauchy 2.5); species models (`R/12`, figs `R/13`), co-author alternatives (`R/14`), random forest check (`R/15`); report rewritten after the co-author's critique | done | §3p; `doc/report_onestage_20261208.docx`, artifact 35BWsS5JSBtYhBrmpnnjCi |
+| 2026-12-08 | **discharge added to the main model**; scenarios with a third (discharge) pathway; importance by Shapley split of D² (`R/16`, figs `R/17`); everything rerun; report v2 | done | §3q; same report files and artifact (version 2) |
 
 Environment notes: conda-forge GDAL needs `libgdal-hdf5 libgdal-netcdf` or terra
 cannot open the EOT20 `.nc` files (run halts at the tidal step). Running three
@@ -606,6 +619,67 @@ sp_maps, sp_occ, sp_scenarios); Japanese `doc/reply_figs/`. Report
 `doc/report_onestage_20261208.{html,docx}` supersedes reply 4 (whose numbers
 are the plain-glm run).
 
+### 3q. Discharge in the main model; importance instead of AUC (new, 2026-12-08)
+
+User: "流量は本モデルに入れて、AUCよりも重要度の比較をしたい". Main model now
+SST + SST² + S + σk + log D + log10(discharge + 1) (discharge of the nearest
+mouth, HydroRIVERS DIS_AV_CMS, rivers of ORD_FLOW ≤ 5). VIF ≤ 1.44;
+r(log Q, log D) = −0.08 on the background.
+
+**Effects (OR per SD; sg / mg / kp).** Distance 0.58 / 0.58 / 0.33; salinity
+1.07 / 0.97 / 2.07*; σk 1.07 / 1.42* / 0.93; discharge 0.82* / 0.95 / 0.70*
+(1 SD ≈ ×3.3 discharge); T_opt 18.2 / 28.9 / 13.0 °C. The other effects
+barely move from §3p. Climate-matched background: discharge 0.87 / 0.96 / 0.77.
+Species: discharge < 1 in 17/19 (interval excludes 1 in 3: *B. gymnorhiza*,
+*L. hyperborea*, *U. pinnatifida*; none > 1 with an interval excluding 1);
+distance < 1 in 19/19 (17 excluding 1); thinned refit keeps the discharge sign
+in 18/19.
+
+**Importance (R/16).** D² = 1 − deviance / null deviance (weighted, as fitted)
+for all 32 subsets of {SST (lin + quad), S, σk, D, Q}; Shapley split; plus the
+split of the gain over SST-only among the four local variables, and drop-one.
+Full D² 0.185 / 0.355 / 0.536 (SST alone 0.130 / 0.277 / 0.432).
+Shapley share of D² (%): SST 61 / 63 / 71; distance 27 / 22 / 18; σk 5 / 8 / 5;
+salinity 4.5 / 5 / 4; discharge 1.5 / 0.2 / 1.9. Local split (% of the gain over
+SST): distance 79 / 63 / 64 (ranked first in 100 / 93 / 100% of draws ×
+boots); σk 12 / 36 / 5; salinity 0.5 / 1 / 22; discharge 8 / 0.6 / 10.
+Salinity's 4–5% in the full split for seagrass and mangrove is variance shared
+with SST (r = 0.45). Species: the top local variable is distance in 11/19, σk in
+4 (*Z. noltii*, *A. marina*, *R. mangle*, *C. tagal*), salinity in 4 (the two
+*Posidonia*, *L. hyperborea*, *E. radiata* — the region markers); never discharge.
+
+**Random forest (R/15, now with discharge).** Permutation importance share
+SST 33 / 51 / 54, salinity 32 / 16 / 22, distance 18 / 16 / 15, σk 12 / 14 / 6,
+discharge 6 / 2 / 3. Agrees: SST first, discharge last, discharge negative in all
+three (PD), plus the §3p agreements. Differs: salinity ranks much higher
+(interactions / region marker). CV AUC 0.744 / 0.858 / 0.879 vs logistic
+0.761 / 0.868 / 0.912 (logistic higher in 28/30).
+
+**Alternatives (R/14, rebased on the model with Q; in-sample D² added).**
+No distance: D² 0.185 → 0.147, 0.355 → 0.320, 0.536 → 0.468 (AUC −0.042 /
+−0.029 / −0.025); σk takes over (1.35 / 1.75 / 1.48). 1/(D+1): kelp D² −0.041.
+exp(−D/50) ≈ log D. L profile unchanged (20–50 / 20–50 / 100–200 km). No Q: D²
+−0.004 / 0.000 / −0.007. Catchment area on top of discharge: the two take
+opposite signs (r = 0.76) — not separable, so discharge only. σk STx / T:
+mangrove σk 1.37 / 1.45.
+
+**Scenarios (R/10).** With discharge a predictor the flow reduction must lower
+it: third pathway Q × (1 − f e^(−d/50)), same decay as the other two
+(`SCEN$q`, `qdecay`). 50%, three pathways: −3.2 / −7.2* / −1.9 (kelp interval
+crosses 0); 30% −2.0 / −4.1 / −1.4; 70% −4.2 / −10.7 / −1.9. Pathways at 50%:
+σk −1.3 / −4.9* / +1.2; distance −3.3* / −2.6* / −5.4*; discharge +1.5* / +0.3 /
++2.3*. Two pathways of v5 (no Q): −4.6 / −7.6 / −4.2. Discharge lowered by f
+everywhere (no decay): −0.4 / −6.3 / +2.4. Species means (three pathways):
+50% −5.6 / −6.0 / −4.9; 70% −7.8 / −8.7 / −6.7. The discharge pathway applies
+a cross-sectional "fewer near big rivers" association to a flow change — open
+decision below.
+
+Outputs: `output_bgseeds/onestage_imp_reps.csv` (new), all other
+`onestage_*.csv` overwritten; figures `onestage_importance`,
+`onestage_sp_importance` (new) in `output_onestage/` and `doc/reply_figs/`.
+Report v2 leads with importance (Fig. 1), then effects, then scenarios with
+the pathway table including the v5 two-pathway and no-decay rows.
+
 ---
 
 ## 4. Departures from v5
@@ -659,8 +733,10 @@ move within noise.
       kept as the comparison. Scenario numbers become ecosystem-level.
 - [x] Species-level outputs rebuilt one-stage (§3p).
 - [x] Report rewritten one-stage, effects first (§3p).
-- [ ] Discharge has a small negative effect for kelp and seagrass in the
-      one-stage model (§3p) — not in the main model; decide whether to add.
+- [x] Discharge in the main model (user, 2026-12-08, §3q).
+- [ ] **Discharge pathway in the scenarios** (§3q): with decay (current main),
+      without decay, or left out (v5's two pathways). Seagrass and kelp results
+      depend on it (kelp −4.2 → −1.9 → +2.4 at 50%); mangrove does not.
 - [ ] **Soften the one-stage claim** (§3h): "about twice", with both
       permutation and drop-variable intervals.
 - [ ] Response letter: disclose the scenario bug and the corrected regulation
@@ -687,9 +763,11 @@ move within noise.
 | Results — scenarios | regulation effects ~1.5–2× larger; FigSc3 no longer flat |
 | Results — new paragraph | turbidity decomposition |
 | Discussion — turbidity | replace "hard to interpret" hedging with the measured split |
-| Methods — model | one-stage weighted logistic (SST + SST², S, σk, log D), standardised; bootstrap of 1° cells × ten background draws |
-| Results — effects | odds ratios per coastal SD (§3o), effect figure + response curves replace importance |
-| Results — scenarios (one-stage) | ecosystem-level % change with 95% intervals; pathway split (§3o) |
+| Methods — model | one-stage weighted logistic (SST + SST², S, σk, log D, log Q), standardised; bootstrap of 1° cells × ten background draws |
+| Methods — importance | Shapley split of D² over all variable subsets; local split beyond SST (§3q) |
+| Results — importance | Shapley shares (Fig. importance) replace the MaxEnt permutation importance (§3q) |
+| Results — effects | odds ratios per coastal SD (§3o, §3q), effect figure + response curves |
+| Results — scenarios (one-stage) | ecosystem-level % change with 95% intervals; three-pathway split incl. discharge (§3q) |
 | Discussion — design | one-stage comparison as evidence, with intervals (§3h); "about twice", not "collapses" |
 | Kelp characterisation | "cool-temperate to subpolar" → temperate to subpolar (13.3 ± 4.6 °C) |
 | Supplementary | Table S1 regenerated; TabS_* and FigR1/FigR2 added; cap sensitivity table |

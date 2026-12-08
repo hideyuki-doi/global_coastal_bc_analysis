@@ -7,7 +7,9 @@
 # and sizes. A flexible model on exactly the same data and variables (SST,
 # salinity, σk, log distance; presences vs the whole coastal background) tells
 # (1) how much predictive skill the simple model gives up, and (2) whether the
-# direction of each effect survives without the logistic form. Balanced random
+# direction and the importance ranking of each effect survive without the
+# logistic form (VARS from R/onestage_lib.R, so discharge is included since
+# 2026-12-08). Balanced random
 # forest (ranger, 500 trees, presences up-weighted to the background total, as
 # PART 5b), ten background draws; spatial-block CV AUC on the same four
 # longitude blocks as R/08; partial dependence over the background's 10th–90th

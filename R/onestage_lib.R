@@ -5,13 +5,14 @@
 #
 # Logistic regression, presences against the whole coastal background:
 #     SST (linear + quadratic: the thermal niche is unimodal),
-#     salinity, σk (log Kd490 not explained by salinity and SST), log10 distance.
+#     salinity, σk (log Kd490 not explained by salinity and SST), log10 distance,
+#     log10 discharge of the nearest river mouth (added 2026-12-08, user decision).
 # Predictors are standardised on the coastal background (mean 0, SD 1).
 # =============================================================================
 ECO  <- c("Seagrass", "Mangrove", "Kelp")
-VARS <- c("SST", "Salinity", "sigk", "log_dist")
-FORM  <- presence ~ z_SST + I(z_SST^2) + z_Salinity + z_sigk + z_log_dist
-FORM2 <- presence ~ z_Salinity + z_sigk + z_log_dist          # climate-matched, no SST
+VARS <- c("SST", "Salinity", "sigk", "log_dist", "log_discharge")
+FORM  <- presence ~ z_SST + I(z_SST^2) + z_Salinity + z_sigk + z_log_dist + z_log_discharge
+FORM2 <- presence ~ z_Salinity + z_sigk + z_log_dist + z_log_discharge   # climate-matched, no SST
 
 list_draws <- function(root) {
   runs <- list.dirs(root, recursive = FALSE)
@@ -75,19 +76,28 @@ boot_cells <- function(df) {
 }
 
 # ── regulation scenarios (PART 7 settings) ───────────────────────────────────
+# Three pathways of a flow reduction f, each fading with distance d from the
+# mouth as exp(−d/L): Kd490 × (1 − f e^(−d/L)) (reaches the model through σk),
+# effective distance × (1 + f e^(−d/L)), and — since discharge is a predictor —
+# discharge × (1 − f e^(−d/L)). "nodecay" rows lower discharge by f everywhere
+# (the nearest river's flow, whatever the distance); "noQ" rows are the two
+# pathways of manuscript v5.
 L_PLUME <- 50
 SCEN <- data.frame(
-  name = c("Baseline", "Kd490_only", "Dist_only", "Combined_30", "Combined_50", "Combined_70"),
-  f    = c(0, 0.5, 0.5, 0.3, 0.5, 0.7),
-  kd   = c(FALSE, TRUE, FALSE, TRUE, TRUE, TRUE),
-  dk   = c(FALSE, FALSE, TRUE, TRUE, TRUE, TRUE))
-TERMS <- c("(Intercept)", "z_SST", "I(z_SST^2)", "z_Salinity", "z_sigk", "z_log_dist")
+  name = c("Baseline", "Kd490_only", "Dist_only", "Q_only", "Combined_30", "Combined_50", "Combined_70",
+           "Combined_50_noQ", "Q_only_nodecay", "Combined_50_nodecay"),
+  f    = c(0, 0.5, 0.5, 0.5, 0.3, 0.5, 0.7, 0.5, 0.5, 0.5),
+  kd   = c(FALSE, TRUE,  FALSE, FALSE, TRUE, TRUE, TRUE, TRUE,  FALSE, TRUE),
+  dk   = c(FALSE, FALSE, TRUE,  FALSE, TRUE, TRUE, TRUE, TRUE,  FALSE, TRUE),
+  q    = c(FALSE, FALSE, FALSE, TRUE,  TRUE, TRUE, TRUE, FALSE, TRUE,  TRUE),
+  qdecay = c(TRUE, TRUE, TRUE,  TRUE,  TRUE, TRUE, TRUE, TRUE,  FALSE, FALSE))
+TERMS <- c("(Intercept)", "z_SST", "I(z_SST^2)", "z_Salinity", "z_sigk", "z_log_dist", "z_log_discharge")
 
 # World grid as PART 7 uses it (depth-filtered), restricted to the coast
 load_grid <- function(run) {
   g  <- readRDS(file.path(run, "rds", "sc_results.rds"))$Baseline
   ct <- readRDS(file.path(run, "rds", "coast_thresh.rds"))
-  g  <- g[g$dist_km_baseline <= ct, c("lon", "lat", "SST", "Salinity", "Kd490", "dist_km")]
+  g  <- g[g$dist_km_baseline <= ct, c("lon", "lat", "SST", "Salinity", "Kd490", "dist_km", "discharge_cms")]
   g  <- g[stats::complete.cases(g), ]
   attr(g, "coast_thresh") <- ct
   g
@@ -95,18 +105,57 @@ load_grid <- function(run) {
 scen_grid <- function(g, s) {
   decay <- exp(-g$dist_km / L_PLUME)
   if (s$kd) g$Kd490   <- pmax(g$Kd490 * (1 - s$f * decay), 1e-4)
-  if (s$dk) g$dist_km <- g$dist_km * (1 + s$f * decay)
+  if (s$q)  g$discharge_cms <- g$discharge_cms * (1 - s$f * (if (s$qdecay) decay else 1))
+  if (s$dk) g$dist_km <- g$dist_km * (1 + s$f * decay)   # after q: decay uses the true distance
   g
 }
 # design matrix in TERMS order, with this draw's σk model and standardisation
 design <- function(g, P) {
-  g$log_dist <- log10(g$dist_km + 1)
-  g$sigk     <- log(pmax(g$Kd490, 1e-6)) - as.numeric(predict(P$sigk_model, newdata = g))
+  g$log_dist      <- log10(g$dist_km + 1)
+  g$log_discharge <- log10(pmax(g$discharge_cms, 0) + 1)     # as blue_carbon_full.R
+  g$sigk          <- log(pmax(g$Kd490, 1e-6)) - as.numeric(predict(P$sigk_model, newdata = g))
   g <- P$z(g)
-  cbind(1, g$z_SST, g$z_SST^2, g$z_Salinity, g$z_sigk, g$z_log_dist)
+  cbind(1, g$z_SST, g$z_SST^2, g$z_Salinity, g$z_sigk, g$z_log_dist, g$z_log_discharge)
 }
 scen_designs <- function(g, P) {
   X <- lapply(seq_len(nrow(SCEN)), function(i) design(scen_grid(g, SCEN[i, ]), P))
   names(X) <- SCEN$name
   X
+}
+
+# ── variable importance: how much of the explained deviance each variable carries
+# D² = 1 − deviance / null deviance (weighted, as fitted). Every subset of the
+# five variables is fitted (SST = linear + quadratic term together); the
+# Shapley value of a variable is its gain in D² averaged over all orders of
+# entry, so the five values add up to the full model's D² and variance shared
+# between correlated variables is split fairly. "unique" = loss in D² when the
+# variable alone is dropped from the full model. "local" = the same Shapley
+# split of the gain over the SST-only model, among the four local variables.
+IMP_GROUPS <- list(SST = c("z_SST", "I(z_SST^2)"), Salinity = "z_Salinity", sigk = "z_sigk",
+                   log_dist = "z_log_dist", log_discharge = "z_log_discharge")
+d2_subsets <- function(df) {
+  k <- length(IMP_GROUPS); dev0 <- deviance(fit(df, presence ~ 1))
+  S <- expand.grid(rep(list(c(FALSE, TRUE)), k)); names(S) <- names(IMP_GROUPS)
+  S$d2 <- apply(S[, names(IMP_GROUPS)], 1, function(on) {
+    if (!any(on)) return(0)
+    f <- as.formula(paste("presence ~", paste(unlist(IMP_GROUPS[on]), collapse = " + ")))
+    1 - deviance(fit(df, f)) / dev0
+  })
+  S
+}
+shapley_of <- function(S, vars = names(IMP_GROUPS), base = character(0)) {
+  # Shapley split of D²(all) − D²(base) among `vars`; base variables always in
+  key <- function(on) paste(as.integer(on), collapse = "")
+  tab <- setNames(S$d2, apply(S[, names(IMP_GROUPS)], 1, key))
+  v <- function(set) { on <- names(IMP_GROUPS) %in% c(set, base); tab[[key(on)]] }
+  p <- length(vars)
+  sapply(vars, function(j) {
+    others <- setdiff(vars, j); tot <- 0
+    for (m in 0:length(others)) {
+      sets <- if (m == 0) list(character(0)) else utils::combn(others, m, simplify = FALSE)
+      wgt <- factorial(m) * factorial(p - m - 1) / factorial(p)
+      for (st in sets) tot <- tot + wgt * (v(c(st, j)) - v(st))
+    }
+    tot
+  })
 }
