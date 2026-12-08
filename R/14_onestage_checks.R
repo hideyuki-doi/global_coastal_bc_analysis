@@ -102,7 +102,8 @@ for (d in runs) {
       })
       aucs[[length(aucs) + 1]] <- data.frame(spec = sp, seed = P$seed, Type = tp, auc = mean(au, na.rm = TRUE), d2 = d2)
     }
-    # profile of the decay length L in exp(−D/L): log-likelihood of the plain fit
+    # profile of the decay length L in exp(−D/L): deviance of the plain glm fit
+    # (the bayesglm profile in R/18 picks the same L: 50 / 20 / 200 km)
     for (L in c(2, 5, 10, 20, 50, 100, 200, 500)) {
       dd <- df; e <- exp(-dd$dist_km / L)
       dd$z_e <- (e - mean(exp(-P$bg$dist_km / L))) / sd(exp(-P$bg$dist_km / L))

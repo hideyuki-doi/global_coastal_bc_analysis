@@ -8,7 +8,10 @@
 #                               (Shapley split of D², all five variables);
 #                               (b) the four local variables' split of the gain
 #                               over the SST-only model. Median and 95% over
-#                               draws × bootstrap, per ecosystem.
+#                               draws × bootstrap, per ecosystem. Panel b marks
+#                               the direction of each effect (sign of the
+#                               coefficient, R/08; in brackets when its 95%
+#                               interval includes 0).
 #   onestage_sp_importance.png  the local split per species (bootstrap 0, median
 #                               over draws), with the ecosystem model on top
 # =============================================================================
@@ -27,7 +30,7 @@ imp <- read.csv(file.path(root, "onestage_imp_reps.csv")) |>
   dplyr::mutate(share = 100 * shapley / d2_full, lshare = 100 * local / (d2_full - d2_sst))
 eco <- dplyr::filter(imp, is.na(species))
 L <- if (F$EN) list(xa = "Share of explained deviance (%)", xb = "Share of the gain beyond SST (%)",
-                    ta = "a  All five variables", tb = "b  Local variables (beyond SST)",
+                    ta = "a  All five variables", tb = "b  The four beyond SST",
                     sp_x = "Share of the gain beyond SST (%)") else
   list(xa = "説明できる部分のうちの割合（%）", xb = "水温以外で説明できる分の内訳（%）",
        ta = "a  5つの変数すべて", tb = "b  水温以外の4つ",
@@ -38,18 +41,31 @@ band <- function(d, col) d |> dplyr::group_by(Type, var) |>
                    hi = quantile(.data[[col]], .975), .groups = "drop")
 ord <- eco |> dplyr::filter(boot == 0) |> dplyr::group_by(var) |> dplyr::summarise(m = mean(share)) |>
   dplyr::arrange(m) |> dplyr::pull(var)
-dot <- function(d, xlab, title, lim) {
+dot <- function(d, xlab, title, lim, sign = NULL) {
+  if (!is.null(sign)) d <- dplyr::left_join(d, sign, by = c("Type", "var"))
   d <- dplyr::mutate(d, var = factor(F$imp_lab[var], levels = F$imp_lab[ord]), Type = F$ty(Type))
-  ggplot(d, aes(est, var, colour = Type, group = factor(Type, levels = rev(levels(Type))))) +
+  g <- ggplot(d, aes(est, var, colour = Type, group = factor(Type, levels = rev(levels(Type))))) +
     geom_errorbar(aes(xmin = lo, xmax = hi), width = 0, linewidth = 0.8, orientation = "y",
                   position = position_dodge(width = 0.6), show.legend = FALSE) +
-    geom_point(size = 2.4, position = position_dodge(width = 0.6)) +
-    scale_colour_manual(values = F$pal, name = NULL) +
+    geom_point(size = 2.4, position = position_dodge(width = 0.6))
+  if (!is.null(sign))
+    g <- g + geom_text(aes(x = hi + 1.5, label = lab), hjust = 0, size = 3.8, fontface = "bold",
+                       family = F$th$text$family, position = position_dodge(width = 0.6), show.legend = FALSE)
+  g + scale_colour_manual(values = F$pal, name = NULL) +
     scale_x_continuous(limits = lim, expand = expansion(mult = c(0, 0.02))) +
     labs(x = xlab, y = NULL, title = title) + F$th
 }
+# direction of each local effect: sign of the coefficient (median of the
+# full-data fits), bracketed when the 95% interval over draws × bootstrap includes 0
+sgn <- read.csv(file.path(root, "onestage_coef_reps.csv")) |>
+  dplyr::filter(term %in% c("Salinity", "sigk", "log_dist", "log_discharge")) |>
+  dplyr::group_by(Type, var = term) |>
+  dplyr::summarise(m = median(estimate[boot == 0]), lo = quantile(estimate, .025), hi = quantile(estimate, .975),
+                   .groups = "drop") |>
+  dplyr::mutate(lab = ifelse(m > 0, "+", "\u2212"), lab = ifelse(lo > 0 | hi < 0, lab, paste0("(", lab, ")"))) |>
+  dplyr::select(Type, var, lab)
 pa <- dot(band(eco, "share"), L$xa, L$ta, c(0, 80))
-pb <- dot(band(dplyr::filter(eco, var != "SST"), "lshare"), L$xb, L$tb, c(0, 100))
+pb <- dot(band(dplyr::filter(eco, var != "SST"), "lshare"), L$xb, L$tb, c(0, 105), sign = sgn)
 p  <- (pa | pb) + plot_layout(guides = "collect") & theme(legend.position = "bottom")
 save2(p, "onestage_importance", 185, 85)
 
@@ -72,6 +88,9 @@ p2 <- ggplot(sp, aes(s, who, fill = var)) +
   facet_grid(Type ~ ., scales = "free_y", space = "free_y") +
   scale_fill_manual(values = vpal, breaks = unname(F$imp_lab[loc_ord]), name = NULL) +
   scale_x_continuous(expand = c(0, 0), breaks = seq(0, 100, 25)) +
-  labs(x = L$sp_x, y = NULL) + F$th + theme(axis.text.y = element_text(size = 8))
+  # species in italics (plotmath: per-row faces break with free_y facets); Noto Sans has an italic face
+  scale_y_discrete(labels = function(x) parse(text = ifelse(x %in% all_lab, sprintf("bold('%s')", x),
+                                                            sprintf("italic('%s')", x)))) +
+  labs(x = L$sp_x, y = NULL) + F$th + theme(axis.text.y = element_text(size = 8, family = "Noto Sans"))
 save2(p2, "onestage_sp_importance", 160, 140)
 message("figures → ", out)

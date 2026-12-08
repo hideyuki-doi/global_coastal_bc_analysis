@@ -23,9 +23,9 @@ fig_setup <- function(lang = "en") {
     imp_lab = if (EN) c(SST = "SST", log_dist = "Distance to river mouth", sigk = "Turbidity residual σk",
                         Salinity = "Salinity", log_discharge = "River discharge") else
       c(SST = "水温", log_dist = "河口からの距離", sigk = "濁りの残差 σk", Salinity = "塩分", log_discharge = "河川流量"),
-    curve_lab = if (EN) c(SST = "SST (°C)", Salinity = "Salinity (PSU)", sigk = "Turbidity residual σk",
+    curve_lab = if (EN) c(SST = "SST (°C)", Salinity = "Salinity (PSU)", sigk = "σk (× expected turbidity)",
                           log_dist = "Distance to mouth (km)", log_discharge = "Discharge (m³/s)") else
-      c(SST = "水温（°C）", Salinity = "塩分（PSU）", sigk = "濁りの残差 σk", log_dist = "河口からの距離（km）",
+      c(SST = "水温（°C）", Salinity = "塩分（PSU）", sigk = "濁りの残差 σk（予想の何倍か）", log_dist = "河口からの距離（km）",
         log_discharge = "河川流量（m³/s）"),
     or_x  = if (EN) "Odds ratio per coastal SD" else "1 SD 増えたときの出現しやすさ（オッズ比）",
     coef_x = if (EN) "Standardised coefficient (log-odds per coastal SD)" else "標準化係数（log オッズ / 沿岸の 1 SD）",
@@ -49,7 +49,9 @@ curve_df <- function(w, mu, sdv, rng = CURVE_RNG) {
     out
   }))
 }
-dist_axis <- function() ggh4x::facetted_pos_scales(x = list(NULL, NULL, NULL,
+# σk = ln(Kd490 / Kd490 expected from salinity and SST): shown as that ratio
+dist_axis <- function() ggh4x::facetted_pos_scales(x = list(NULL, NULL,
+  scale_x_continuous(breaks = log(c(0.5, 1, 2)), labels = c("×0.5", "×1", "×2")),
   scale_x_log10(breaks = c(1, 10, 100), labels = c("1", "10", "100")),
   scale_x_log10(breaks = c(10, 100, 1000, 10000), labels = c("10", "100", "1000", "10⁴"))))
 back_x <- function(var, x) ifelse(var %in% LOG_VARS, 10^x - 1, x)

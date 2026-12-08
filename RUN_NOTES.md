@@ -37,7 +37,8 @@ Rscript R/10_onestage_scenarios.R output_bgseeds    # regulation scenarios (afte
 Rscript R/12_onestage_species.R output_bgseeds      # species models
 Rscript R/14_onestage_checks.R output_bgseeds       # co-author's alternatives
 Rscript R/15_onestage_rf.R output_bgseeds           # random forest check
-BC_CORES=10 Rscript R/16_onestage_importance.R output_bgseeds   # importance (Shapley D²), ~5 min on 10 cores
+BC_CORES=8 Rscript R/16_onestage_importance.R output_bgseeds    # importance (Shapley D²), ~6 min on 8 cores
+BC_CORES=8 Rscript R/18_onestage_sensitivity.R output_bgseeds   # review checks (city, 10° blocks, weights, L, mouth), ~4 min
 for L in "output_onestage en" "doc/reply_figs ja"; do
   for f in 09_onestage_figs 11_onestage_scenario_figs 13_onestage_species_figs 17_onestage_importance_figs; do
     Rscript R/$f.R output_bgseeds $L; done; done
@@ -88,6 +89,7 @@ maxnet 0.1.4, xgboost 3.4.2.1, ranger 0.18.0; EOT20 tides present).
 | 2026-12-08 | all one-stage fits → bayesglm (Cauchy 2.5); species models (`R/12`, figs `R/13`), co-author alternatives (`R/14`), random forest check (`R/15`); report rewritten after the co-author's critique | done | §3p; `doc/report_onestage_20261208.docx`, artifact 35BWsS5JSBtYhBrmpnnjCi |
 | 2026-12-08 | **discharge added to the main model**; scenarios with a third (discharge) pathway; importance by Shapley split of D² (`R/16`, figs `R/17`); everything rerun; report v2 | done | §3q; same report files and artifact (version 2) |
 | 2026-12-08 | scenarios: v5 two pathways made main again, discharge pathway → sensitivity (`R/10`, `R/12` rerun); report v3 | done | §3q; artifact version 3 |
+| 2026-12-08 | internal review (3 reviewers: co-author view, statistics/code, numbers); sensitivity checks `R/18`; figures redrawn (direction marks, italics, labels); report v4 | done | §3r; artifact version 4 |
 
 Environment notes: conda-forge GDAL needs `libgdal-hdf5 libgdal-netcdf` or terra
 cannot open the EOT20 `.nc` files (run halts at the tidal step). Running three
@@ -682,6 +684,63 @@ Outputs: `output_bgseeds/onestage_imp_reps.csv` (new), all other
 Report v2 leads with importance (Fig. 1), then effects, then scenarios with
 the pathway table including the v5 two-pathway and no-decay rows.
 
+### 3r. Internal review and sensitivity checks (new, 2026-12-08, `R/18_onestage_sensitivity.R`)
+
+User asked for a three-reviewer check of the report (answers the requests?
+analysis sound?). Verified OK: Shapley importance recomputed independently
+(match to 6e-16), scenario code = v5 PART 7, ~140 of ~150 report numbers. Fixed:
+rounding (mangrove D² 0.36 → 0.35; Table 1 seagrass distance 27 → 26%, seagrass
+discharge 2 → 1.5%, mangrove σk local 36 → 35% — RUN_NOTES' 3-digit values had
+been rounded twice); an untraceable "climate 19% / rivers 23% of turbidity"
+(now computed in R/18); single-draw values (background n, salinity SD 5.7, r(Q,D)
+≈ −0.06); prior claim limited to the four local effects.
+
+User decision 2026-12-08: the sampling-effort proxy stays a **sensitivity
+check, not in the main model**.
+
+R/18 results (ten draws × 20 bootstraps unless noted; sg / mg / kp):
+
+- **City** (+ log10 distance to the nearest Natural Earth populated place;
+  presences median 43 km vs background ~105 km; r with log distance
+  0.49–0.60). City OR 0.62 / 0.54 / 0.47*. Distance 0.58 → 0.68 / 0.58 → 0.71
+  / 0.33 → 0.43, all still excluding 1. Local split with city as a fifth
+  variable: city 52 / 54 / 37%, distance 36 / 28 / 36%, σk 6 / 17 / 3,
+  salinity 0.4 / 0.6 / 18, discharge 6 / 0.8 / 8; distance still first among
+  the four environmental variables in 100 / 90 / 98% of fits. Scenarios 50%:
+  −3.1 [−5.6, −0.2] / −5.8 [−7.6, −3.6] / −1.3 [−4.4, +2.9] (kelp decline
+  gone).
+- **10° blocks** (bootstrap of 10° cells): intervals 1.3–3× wider; only seagrass
+  discharge crosses 1 [0.68, 1.01]; distance first 100 / 85 / 96%. Scenarios
+  50%: [−9.1, −0.3] / [−11.4, −4.3] / [−10.3, +1.4].
+- **Background weight** ×0.25 / ×4 (prevalence assumption; full data): 50%
+  −2.7 / −7.0, −4.1 / −13.3, −2.9 / −7.4. Intercept-free Σe^η (R/10 pct_occ):
+  −12.4 / −25.9 / −15.6. Signs, mangrove largest, and the dominant pathway
+  per group hold on every scale.
+- **L = 150 km** (kelp's best L): kelp 50% −6.9 [−13.2, −1.0].
+- **Mouth mismatch**: distance runs along an over-water route for 40 / 32 /
+  34% of presences and ~50% of background; discharge always comes from the
+  straight-line nearest mouth. Refit without those points: discharge 0.75 /
+  0.84 / 0.75, distance 0.40 / 0.31 / 0.36 (signs hold).
+- **Q × D interaction**: ΔD² ≤ 0.004 — no support for a discharge effect that
+  fades with distance; the uniform reduction is the coherent sensitivity.
+- **L profile with bayesglm**: 50 / 20 / 200 km, as the glm profile.
+- **Turbidity**: R² of log Kd490 on the background: S + SST 0.22, log D +
+  log Q 0.20, all four 0.40 (presences + background 0.17 / 0.18 / 0.35).
+
+Also from the review: kelp predicted suitability is in the top 1% on sediment
+coasts without kelp records (Buenos Aires, Río de la Plata, Jiangsu: no
+substrate layer) → limitations paragraph; ~65% of records from Europe/Med,
+N America, Australia/NZ.
+
+Report v4: lead starts from the result and says which scenario declines
+survive the checks (mangrove always; seagrass except under the uniform
+discharge cut; kelp not robust); direction marks in Table 1 and Fig. 1b; new
+§3 robustness table (Table 4); new §4 "changes from v5"; §5.1 (1) rewritten as
+the process-separation answer; §6 methods + limitations. Figures: Fig. 1b
+signs, Fig. 2 without the log-odds axis, Fig. 3 σk axis as × expected
+turbidity, italics in A1/A2, species labels in A3, English titles no longer
+clipped.
+
 ---
 
 ## 4. Departures from v5
@@ -739,6 +798,11 @@ move within noise.
 - [x] **Discharge pathway in the scenarios** (user, 2026-12-08): main = v5's two
       pathways, discharge held fixed; the discharge pathway (with and without
       decay) reported as sensitivity (§3q).
+- [x] **Sampling-effort proxy** (distance to nearest populated place): sensitivity
+      only, not in the main model (user, 2026-12-08, §3r).
+- [ ] Optional, offered to the co-author: catchment land use from RiverATLAS;
+      latitude-matched comparisons (seagrass vs mangrove 0–30°, seagrass vs kelp
+      30–60°); *S. muticum*; a substrate layer for kelp.
 - [ ] **Soften the one-stage claim** (§3h): "about twice", with both
       permutation and drop-variable intervals.
 - [ ] Response letter: disclose the scenario bug and the corrected regulation

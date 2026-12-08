@@ -35,8 +35,7 @@ p1 <- ggplot(e, aes(est, term, colour = Type, group = factor(Type, levels = rev(
                 position = position_dodge(width = 0.6), show.legend = FALSE) +
   geom_point(size = 2.6, position = position_dodge(width = 0.6)) +
   scale_colour_manual(values = F$pal, name = NULL) +
-  scale_x_continuous(breaks = log(br), labels = paste0("×", br),
-                     sec.axis = sec_axis(~., name = F$coef_x)) +
+  scale_x_continuous(breaks = log(br), labels = paste0("×", br)) +
   labs(x = F$or_x, y = NULL) + F$th
 save2(p1, "onestage_effects", 150, 100)
 
@@ -56,7 +55,7 @@ p2 <- ggplot(cv, aes(x, med, colour = Type, fill = Type)) +
   facet_wrap(~var, scales = "free_x", nrow = 2) +
   scale_colour_manual(values = F$pal, name = NULL) + scale_fill_manual(values = F$pal, name = NULL) +
   scale_y_log10(breaks = c(0.01, 0.1, 1, 10), labels = c("0.01", "0.1", "1", "10")) +
-  coord_cartesian(ylim = c(0.005, 20)) +
+  coord_cartesian(ylim = c(0.003, 60)) +
   labs(x = NULL, y = F$rel_y) + F$th + dist_axis()
 save2(p2, "onestage_curves", 175, 125)
 message("figures → ", out)

@@ -1,7 +1,7 @@
 # =============================================================================
 # R/16_onestage_importance.R — how much each variable matters, one-stage model
 #
-#   BC_N_BOOT=20 BC_CORES=10 Rscript R/16_onestage_importance.R output_bgseeds
+#   BC_N_BOOT=20 BC_CORES=8 Rscript R/16_onestage_importance.R output_bgseeds
 #
 # User decision 2026-12-08: compare the variables by importance rather than
 # by AUC. Importance = the share of the model's explained deviance that each
@@ -20,7 +20,7 @@
 suppressPackageStartupMessages(library(dplyr))
 a <- commandArgs(TRUE); root <- if (length(a) >= 1) a[1] else "output_bgseeds"
 N_BOOT   <- as.integer(Sys.getenv("BC_N_BOOT", "20"))
-CORES    <- as.integer(Sys.getenv("BC_CORES", "10"))
+CORES    <- as.integer(Sys.getenv("BC_CORES", "8"))   # server cap
 MIN_PRES <- 30
 source("R/onestage_lib.R")
 runs <- list_draws(root)

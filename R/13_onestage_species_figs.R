@@ -62,7 +62,7 @@ p1 <- ggplot(e, aes(est_c, who, colour = Type)) +
   scale_x_continuous(breaks = log(br), labels = c("1/30", "0.1", "0.3", "1", "3", "10", "30")) +
   coord_cartesian(xlim = LIM) +
   labs(x = F$or_x, y = NULL) + F$th +
-  theme(axis.text.y = element_text(face = face_of, size = 8))
+  theme(axis.text.y = element_text(face = face_of, size = 8, family = "Noto Sans"))  # has an italic face
 save2(p1, "onestage_sp_effects", 190, 135)
 
 # ── per-species scenarios ────────────────────────────────────────────────────
@@ -76,6 +76,10 @@ sp_mean <- ss |> dplyr::group_by(seed, boot, Type, scenario) |> dplyr::summarise
 ec <- read.csv(file.path(root, "onestage_scen_reps.csv")) |> dplyr::filter(scenario %in% names(gx), boot == 0) |>
   dplyr::group_by(Type, scenario) |> dplyr::summarise(pct = median(pct_chg), .groups = "drop")
 fx <- function(d) dplyr::mutate(d, x = gx[scenario], Type = F$ty(Type))
+abbr <- function(x) sub("^(\\w)\\w*\\s+", "\\1. ", x)        # Zostera marina → Z. marina
+sp_end <- dplyr::filter(sp_line, scenario == "Combined_70") |>
+  dplyr::mutate(lab = abbr(species),          # Laguncularia / Lumnitzera racemosa: keep the genus apart
+                lab = ifelse(lab %in% lab[duplicated(lab)], sub("^(\\w{3})\\w*\\s+", "\\1. ", species), lab))
 lg <- if (F$EN) c(sp = "Species", mean = "Species mean (95%)", eco = "Ecosystem model") else
   c(sp = "各種", mean = "種の平均（95%区間）", eco = "生態系単位のモデル")
 p2 <- ggplot(mapping = aes(x, pct)) +
@@ -84,15 +88,19 @@ p2 <- ggplot(mapping = aes(x, pct)) +
   geom_ribbon(data = fx(sp_mean), aes(ymin = lo, ymax = hi, fill = Type), alpha = 0.2) +
   geom_line(data = fx(sp_mean), aes(colour = Type, linetype = "mean"), linewidth = 1.1) +
   geom_line(data = fx(ec), aes(linetype = "eco"), colour = "grey20", linewidth = 0.6) +
+  ggrepel::geom_text_repel(data = fx(sp_end), aes(label = lab, colour = Type), direction = "y", hjust = 0,
+                           nudge_x = 4, xlim = c(72, NA), size = 2.3, family = "Noto Sans", fontface = "italic",
+                           segment.size = 0.2, segment.alpha = 0.5, min.segment.length = 0, box.padding = 0.08,
+                           max.overlaps = Inf, seed = 1, show.legend = FALSE) +
   facet_wrap(~Type, nrow = 1) +
   scale_colour_manual(values = F$pal, guide = "none") + scale_fill_manual(values = F$pal, guide = "none") +
   scale_linetype_manual(values = c(mean = "solid", eco = "dashed"), labels = lg[c("mean", "eco")],
                         breaks = c("mean", "eco"), name = NULL) +
-  scale_x_continuous(breaks = c(0, 30, 50, 70)) +
+  scale_x_continuous(breaks = c(0, 30, 50, 70), limits = c(0, 100), expand = expansion(mult = c(0.03, 0))) +
   labs(x = if (F$EN) "River flow reduction by dams (%)" else "ダムによる河川流量の減少（%）",
        y = if (F$EN) "Change in mean coastal suitability (%)" else "沿岸の平均好適度の変化（%）",
        caption = if (F$EN) "Thin lines: individual species" else "細線：各種") + F$th
-save2(p2, "onestage_sp_scenarios", 175, 80)
+save2(p2, "onestage_sp_scenarios", 190, 100)
 
 if (F$EN) {
   # ── per-species response curves ────────────────────────────────────────────
@@ -117,7 +125,9 @@ if (F$EN) {
     scale_y_log10(breaks = c(0.01, 1, 100), labels = c("0.01", "1", "100")) +
     coord_cartesian(ylim = c(1e-3, 1e3)) +
     labs(x = NULL, y = F$rel_y, caption = "Thin lines: species; thick: ecosystem model") + F$th +
-    ggh4x::facetted_pos_scales(x = list(var == levels(c_sp$var)[4] ~ scale_x_log10(breaks = c(1, 10, 100)),
+    ggh4x::facetted_pos_scales(x = list(var == levels(c_sp$var)[3] ~ scale_x_continuous(breaks = log(c(0.5, 1, 2)),
+                                                                                        labels = c("×0.5", "×1", "×2")),
+                                        var == levels(c_sp$var)[4] ~ scale_x_log10(breaks = c(1, 10, 100)),
                                         var == levels(c_sp$var)[5] ~ scale_x_log10(breaks = c(10, 100, 1000, 10000),
                                                                                    labels = c("10", "100", "1000", "10⁴"))))
   save2(p3, "onestage_sp_curves", 200, 130)
