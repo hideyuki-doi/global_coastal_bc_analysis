@@ -5,9 +5,9 @@
 #   Rscript R/11_onestage_scenario_figs.R output_bgseeds doc/reply_figs  ja
 #
 #   onestage_scenarios.png  (a) % change in mean coastal suitability against
-#                           flow reduction; (b) the three pathways at 50%
-#                           (σk, distance, discharge), all three, and the two
-#                           pathways of manuscript v5 for reference
+#                           flow reduction (the two pathways of v5); (b) the
+#                           pathways at 50%, plus the discharge pathway added
+#                           as a sensitivity check
 #   onestage_map.png        baseline suitability, one-stage model
 # (No map of the change: it sits in a thin band near river mouths and does not
 #  show at global scale; onestage_maps.rds holds it per cell.)
@@ -33,14 +33,14 @@ th  <- theme_bw(base_size = 10, base_family = fam) +
 L <- if (EN) list(
   x_grad = "River flow reduction by dams (%)", y_pct = "Change in mean coastal suitability (%)",
   path = c(Kd490_only = "Clearer water only\n(σk pathway)", Dist_only = "Weaker river link only\n(distance pathway)",
-           Q_only = "Lower discharge only\n(discharge pathway)", Combined_50 = "All three",
-           Combined_50_noQ = "σk + distance\n(manuscript v5)"),
+           Combined_50 = "Both",
+           Combined_50_withQ = "Both + lower discharge\n(sensitivity)"),
   t_a = "a  Regulation intensity", t_b = "b  Pathways at 50% reduction",
   suit = "Suitability") else list(
   x_grad = "ダムによる河川流量の減少（%）", y_pct = "沿岸の平均好適度の変化（%）",
   path = c(Kd490_only = "水が澄むだけ\n（σk の経路）", Dist_only = "河川とのつながりが\n弱まるだけ（距離の経路）",
-           Q_only = "流量が減るだけ\n（流量の経路）", Combined_50 = "3つすべて",
-           Combined_50_noQ = "σk＋距離\n（原稿 v5 の2経路）"),
+           Combined_50 = "両方",
+           Combined_50_withQ = "両方＋流量そのものの\n減少（感度分析）"),
   t_a = "a  流量の減少と好適度", t_b = "b  50% 減少時の経路の内訳",
   suit = "好適度")
 

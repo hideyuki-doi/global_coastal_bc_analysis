@@ -87,6 +87,7 @@ maxnet 0.1.4, xgboost 3.4.2.1, ranger 0.18.0; EOT20 tides present).
 | 2026-12-08 | **main design switched to one-stage**; scenarios recomputed (`R/10_onestage_scenarios.R`, figures `R/11_onestage_scenario_figs.R`) | done | §3o; `output_onestage/`, reply 4 |
 | 2026-12-08 | all one-stage fits → bayesglm (Cauchy 2.5); species models (`R/12`, figs `R/13`), co-author alternatives (`R/14`), random forest check (`R/15`); report rewritten after the co-author's critique | done | §3p; `doc/report_onestage_20261208.docx`, artifact 35BWsS5JSBtYhBrmpnnjCi |
 | 2026-12-08 | **discharge added to the main model**; scenarios with a third (discharge) pathway; importance by Shapley split of D² (`R/16`, figs `R/17`); everything rerun; report v2 | done | §3q; same report files and artifact (version 2) |
+| 2026-12-08 | scenarios: v5 two pathways made main again, discharge pathway → sensitivity (`R/10`, `R/12` rerun); report v3 | done | §3q; artifact version 3 |
 
 Environment notes: conda-forge GDAL needs `libgdal-hdf5 libgdal-netcdf` or terra
 cannot open the EOT20 `.nc` files (run halts at the tidal step). Running three
@@ -663,16 +664,17 @@ exp(−D/50) ≈ log D. L profile unchanged (20–50 / 20–50 / 100–200 km). 
 opposite signs (r = 0.76) — not separable, so discharge only. σk STx / T:
 mangrove σk 1.37 / 1.45.
 
-**Scenarios (R/10).** With discharge a predictor the flow reduction must lower
-it: third pathway Q × (1 − f e^(−d/50)), same decay as the other two
-(`SCEN$q`, `qdecay`). 50%, three pathways: −3.2 / −7.2* / −1.9 (kelp interval
-crosses 0); 30% −2.0 / −4.1 / −1.4; 70% −4.2 / −10.7 / −1.9. Pathways at 50%:
-σk −1.3 / −4.9* / +1.2; distance −3.3* / −2.6* / −5.4*; discharge +1.5* / +0.3 /
-+2.3*. Two pathways of v5 (no Q): −4.6 / −7.6 / −4.2. Discharge lowered by f
-everywhere (no decay): −0.4 / −6.3 / +2.4. Species means (three pathways):
-50% −5.6 / −6.0 / −4.9; 70% −7.8 / −8.7 / −6.7. The discharge pathway applies
-a cross-sectional "fewer near big rivers" association to a flow change — open
-decision below.
+**Scenarios (R/10).** Main = the two pathways of v5 (σk via Kd490, effective
+distance), discharge held fixed — user decision 2026-12-08, after a first pass
+that made a third discharge pathway the main. 30% −2.8 / −4.4 / −2.7; 50% −4.6 /
+−7.6 / −4.2; 70% −6.4 / −11.4 / −5.4 (all intervals exclude 0). Pathways at
+50%: σk −1.3 / −4.9* / +1.2; distance −3.3* / −2.6* / −5.4*. Sensitivity, a
+third pathway lowering discharge itself, Q × (1 − f e^(−d/50)) (`SCEN$q`,
+`qdecay`): alone +1.5* / +0.3 / +2.3*; added to the two, 50% −3.2 / −7.2 /
+−1.9 (kelp crosses 0); discharge × (1 − f) everywhere: −0.4 / −6.3 / +2.4. It
+applies a cross-sectional "fewer near big rivers" association to a flow
+change, hence not in the main numbers.
+Species means (two pathways): 50% −6.8 / −7.0 / −7.1; 70% −9.6 / −10.3 / −10.1.
 
 Outputs: `output_bgseeds/onestage_imp_reps.csv` (new), all other
 `onestage_*.csv` overwritten; figures `onestage_importance`,
@@ -734,9 +736,9 @@ move within noise.
 - [x] Species-level outputs rebuilt one-stage (§3p).
 - [x] Report rewritten one-stage, effects first (§3p).
 - [x] Discharge in the main model (user, 2026-12-08, §3q).
-- [ ] **Discharge pathway in the scenarios** (§3q): with decay (current main),
-      without decay, or left out (v5's two pathways). Seagrass and kelp results
-      depend on it (kelp −4.2 → −1.9 → +2.4 at 50%); mangrove does not.
+- [x] **Discharge pathway in the scenarios** (user, 2026-12-08): main = v5's two
+      pathways, discharge held fixed; the discharge pathway (with and without
+      decay) reported as sensitivity (§3q).
 - [ ] **Soften the one-stage claim** (§3h): "about twice", with both
       permutation and drop-variable intervals.
 - [ ] Response letter: disclose the scenario bug and the corrected regulation
@@ -767,7 +769,7 @@ move within noise.
 | Methods — importance | Shapley split of D² over all variable subsets; local split beyond SST (§3q) |
 | Results — importance | Shapley shares (Fig. importance) replace the MaxEnt permutation importance (§3q) |
 | Results — effects | odds ratios per coastal SD (§3o, §3q), effect figure + response curves |
-| Results — scenarios (one-stage) | ecosystem-level % change with 95% intervals; three-pathway split incl. discharge (§3q) |
+| Results — scenarios (one-stage) | ecosystem-level % change with 95% intervals; v5 two-pathway split; discharge pathway as sensitivity (§3q) |
 | Discussion — design | one-stage comparison as evidence, with intervals (§3h); "about twice", not "collapses" |
 | Kelp characterisation | "cool-temperate to subpolar" → temperate to subpolar (13.3 ± 4.6 °C) |
 | Supplementary | Table S1 regenerated; TabS_* and FigR1/FigR2 added; cap sensitivity table |

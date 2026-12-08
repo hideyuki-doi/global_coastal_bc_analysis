@@ -76,21 +76,23 @@ boot_cells <- function(df) {
 }
 
 # ── regulation scenarios (PART 7 settings) ───────────────────────────────────
-# Three pathways of a flow reduction f, each fading with distance d from the
-# mouth as exp(−d/L): Kd490 × (1 − f e^(−d/L)) (reaches the model through σk),
-# effective distance × (1 + f e^(−d/L)), and — since discharge is a predictor —
-# discharge × (1 − f e^(−d/L)). "nodecay" rows lower discharge by f everywhere
-# (the nearest river's flow, whatever the distance); "noQ" rows are the two
-# pathways of manuscript v5.
+# Main (user decision 2026-12-08): the two pathways of manuscript v5, each
+# fading with distance d from the mouth as exp(−d/L): Kd490 × (1 − f e^(−d/L))
+# (reaches the model through σk) and effective distance × (1 + f e^(−d/L)).
+# Discharge is a predictor but held fixed in the main scenarios. Sensitivity:
+# a third pathway lowering discharge itself, × (1 − f e^(−d/L)) ("withQ") or
+# × (1 − f) in every cell ("withQ_nodecay"); the discharge pathway alone
+# applies the cross-sectional "fewer near big rivers" association to a flow
+# change, so it is not in the main numbers.
 L_PLUME <- 50
 SCEN <- data.frame(
-  name = c("Baseline", "Kd490_only", "Dist_only", "Q_only", "Combined_30", "Combined_50", "Combined_70",
-           "Combined_50_noQ", "Q_only_nodecay", "Combined_50_nodecay"),
-  f    = c(0, 0.5, 0.5, 0.5, 0.3, 0.5, 0.7, 0.5, 0.5, 0.5),
-  kd   = c(FALSE, TRUE,  FALSE, FALSE, TRUE, TRUE, TRUE, TRUE,  FALSE, TRUE),
-  dk   = c(FALSE, FALSE, TRUE,  FALSE, TRUE, TRUE, TRUE, TRUE,  FALSE, TRUE),
-  q    = c(FALSE, FALSE, FALSE, TRUE,  TRUE, TRUE, TRUE, FALSE, TRUE,  TRUE),
-  qdecay = c(TRUE, TRUE, TRUE,  TRUE,  TRUE, TRUE, TRUE, TRUE,  FALSE, FALSE))
+  name = c("Baseline", "Kd490_only", "Dist_only", "Combined_30", "Combined_50", "Combined_70",
+           "Q_only", "Combined_50_withQ", "Q_only_nodecay", "Combined_50_withQ_nodecay"),
+  f    = c(0, 0.5, 0.5, 0.3, 0.5, 0.7, 0.5, 0.5, 0.5, 0.5),
+  kd   = c(FALSE, TRUE,  FALSE, TRUE,  TRUE,  TRUE,  FALSE, TRUE, FALSE, TRUE),
+  dk   = c(FALSE, FALSE, TRUE,  TRUE,  TRUE,  TRUE,  FALSE, TRUE, FALSE, TRUE),
+  q    = c(FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, TRUE,  TRUE, TRUE,  TRUE),
+  qdecay = c(TRUE, TRUE, TRUE,  TRUE,  TRUE,  TRUE,  TRUE,  TRUE, FALSE, FALSE))
 TERMS <- c("(Intercept)", "z_SST", "I(z_SST^2)", "z_Salinity", "z_sigk", "z_log_dist", "z_log_discharge")
 
 # World grid as PART 7 uses it (depth-filtered), restricted to the coast

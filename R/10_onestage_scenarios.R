@@ -8,16 +8,16 @@
 # coastal background). This script re-runs PART 7 of blue_carbon_full.R with
 # that model in place of the two-stage MaxEnt:
 #
-#   scenario       f     Kd490 pathway              distance pathway        discharge pathway
-#   Kd490_only    0.5   Kd490 × (1 − f e^(−d/L))   —                       —
-#   Dist_only     0.5   —                          d × (1 + f e^(−d/L))    —
-#   Q_only        0.5   —                          —                       Q × (1 − f e^(−d/L))
-#   Combined_30   0.3   all three
-#   Combined_50   0.5   all three
-#   Combined_70   0.7   all three                  (L = 50 km)
-#   Combined_50_noQ      Kd490 + distance only (the two pathways of manuscript v5)
-#   Q_only_nodecay, Combined_50_nodecay: discharge × (1 − f) in every cell
-# (discharge is a predictor since 2026-12-08, so a flow reduction must lower it)
+#   scenario       f     Kd490 pathway              distance pathway
+#   Kd490_only    0.5   Kd490 × (1 − f e^(−d/L))   —
+#   Dist_only     0.5   —                          d × (1 + f e^(−d/L))
+#   Combined_30   0.3   both
+#   Combined_50   0.5   both
+#   Combined_70   0.7   both                       (L = 50 km)
+# = the two pathways of manuscript v5 (main, user decision 2026-12-08).
+# Sensitivity (discharge is a predictor since 2026-12-08, held fixed above):
+#   Q_only, Combined_50_withQ                 discharge × (1 − f e^(−d/L)) alone / added
+#   Q_only_nodecay, Combined_50_withQ_nodecay discharge × (1 − f) in every cell
 #
 # Kd490 is not a predictor here; a clearer plume lowers σk (the part of
 # log Kd490 not explained by salinity and SST), which is how the Kd490 pathway
