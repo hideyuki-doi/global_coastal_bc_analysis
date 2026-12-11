@@ -4,9 +4,11 @@
 #   Rscript R/09_onestage_figs.R output_bgseeds output_onestage en
 #   Rscript R/09_onestage_figs.R output_bgseeds doc/reply_figs  ja
 #
-#   onestage_effects.png   standardised effect of salinity, σk and distance,
-#                          per ecosystem (log-odds per coastal SD, shown as an
-#                          odds ratio), median and 95% over draws × bootstrap
+#   onestage_effects.png   standardised effect of SST, salinity, σk, distance and
+#                          discharge per ecosystem (log-odds per coastal SD, shown
+#                          as an odds ratio), median and 95% over draws × bootstrap.
+#                          SST is quadratic: its row is exp(b_quad), the odds ratio
+#                          for 1 coastal SD (≈ 11.6 °C) away from the optimum
 #   onestage_curves.png    relative odds of occurrence along each variable on
 #                          its own scale (1 = coastal mean), others held fixed;
 #                          band = 95% over draws × bootstrap
@@ -24,11 +26,13 @@ save2 <- function(p, name, w, h) {
 }
 
 # ── effect sizes ─────────────────────────────────────────────────────────────
-e <- cf |> dplyr::filter(term %in% names(F$var_lab)) |> dplyr::group_by(Type, term) |>
+eff_lab <- c(SST = if (F$EN) "SST (1 SD from optimum)" else "水温（最適から 1 SD）", F$var_lab)
+e <- cf |> dplyr::filter(term %in% c(names(F$var_lab), "SST (quadratic)")) |>
+  dplyr::mutate(term = ifelse(term == "SST (quadratic)", "SST", term)) |> dplyr::group_by(Type, term) |>
   dplyr::summarise(est = median(estimate[boot == 0]), lo = quantile(estimate, .025),
                    hi = quantile(estimate, .975), .groups = "drop") |>
-  dplyr::mutate(term = factor(F$var_lab[term], levels = rev(F$var_lab)), Type = F$ty(Type))
-br <- c(0.25, 0.5, 1, 2, 4)
+  dplyr::mutate(term = factor(eff_lab[term], levels = rev(eff_lab)), Type = F$ty(Type))
+br <- c(0.02, 0.05, 0.1, 0.25, 0.5, 1, 2)
 p1 <- ggplot(e, aes(est, term, colour = Type, group = factor(Type, levels = rev(levels(Type))))) +
   geom_vline(xintercept = 0, colour = "grey45") +
   geom_errorbar(aes(xmin = lo, xmax = hi), width = 0, linewidth = 0.8, orientation = "y",
@@ -37,9 +41,9 @@ p1 <- ggplot(e, aes(est, term, colour = Type, group = factor(Type, levels = rev(
   scale_colour_manual(values = F$pal, name = NULL) +
   scale_x_continuous(breaks = log(br), labels = paste0("×", br)) +
   labs(x = F$or_x, y = NULL) + F$th
-save2(p1, "onestage_effects", 150, 100)
+save2(p1, "onestage_effects", 150, 115)
 # compact copy for the two-page reply (doc/report_part1_*): same plot, text larger relative to the panel
-if (!F$EN) save2(p1 + theme(legend.box.margin = margin(-6, 0, 0, 0)), "onestage_effects_small", 120, 68)
+if (!F$EN) save2(p1 + theme(legend.box.margin = margin(-6, 0, 0, 0)), "onestage_effects_small", 120, 78)
 
 # ── response curves on the original scale ───────────────────────────────────
 s0 <- sc |> dplyr::group_by(var) |> dplyr::summarise(mean = mean(mean), sd = mean(sd))
