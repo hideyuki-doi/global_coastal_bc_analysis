@@ -90,6 +90,7 @@ maxnet 0.1.4, xgboost 3.4.2.1, ranger 0.18.0; EOT20 tides present).
 | 2026-12-08 | **discharge added to the main model**; scenarios with a third (discharge) pathway; importance by Shapley split of D² (`R/16`, figs `R/17`); everything rerun; report v2 | done | §3q; same report files and artifact (version 2) |
 | 2026-12-08 | scenarios: v5 two pathways made main again, discharge pathway → sensitivity (`R/10`, `R/12` rerun); report v3 | done | §3q; artifact version 3 |
 | 2026-12-08 | internal review (3 reviewers: co-author view, statistics/code, numbers); sensitivity checks `R/18`; figures redrawn (direction marks, italics, labels); report v4 | done | §3r; artifact version 4 |
+| 2026-12-11 | report split into short installments (user: two A4 pages at most). Part 1 = the one-stage model and its effects only (importance, scenarios, replies to follow); compact effects figure `onestage_effects_small.png` from `R/09` | done | `doc/report_part1_onestage_20261211.{html,docx}`, artifact 1mxjuGzokerzCmqbj7iDa4 |
 
 Environment notes: conda-forge GDAL needs `libgdal-hdf5 libgdal-netcdf` or terra
 cannot open the EOT20 `.nc` files (run halts at the tidal step). Running three

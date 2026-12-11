@@ -38,6 +38,8 @@ p1 <- ggplot(e, aes(est, term, colour = Type, group = factor(Type, levels = rev(
   scale_x_continuous(breaks = log(br), labels = paste0("×", br)) +
   labs(x = F$or_x, y = NULL) + F$th
 save2(p1, "onestage_effects", 150, 100)
+# compact copy for the two-page reply (doc/report_part1_*): same plot, text larger relative to the panel
+if (!F$EN) save2(p1 + theme(legend.box.margin = margin(-6, 0, 0, 0)), "onestage_effects_small", 120, 68)
 
 # ── response curves on the original scale ───────────────────────────────────
 s0 <- sc |> dplyr::group_by(var) |> dplyr::summarise(mean = mean(mean), sd = mean(sd))
