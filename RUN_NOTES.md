@@ -43,6 +43,7 @@ Rscript R/14_onestage_checks.R output_maxent       # co-author's alternatives
 Rscript R/15_onestage_rf.R output_maxent           # random forest check
 BC_CORES=8 Rscript R/16_onestage_importance.R output_maxent    # importance (Shapley split of the gain), ~9 min on 8 cores
 BC_CORES=8 Rscript R/18_onestage_sensitivity.R output_maxent   # review checks (city, 10° blocks, weights, L, mouth), ~5 min; needs PROJ_DATA
+Rscript R/19_onestage_kelp_L500.R output_maxent      # kelp scenarios at L = 500 km (its best) + kelp top-1% coasts, ~2 min
 for L in "output_onestage en" "doc/reply_figs ja"; do
   for f in 09_onestage_figs 11_onestage_scenario_figs 13_onestage_species_figs 17_onestage_importance_figs; do
     Rscript R/$f.R output_maxent $L; done; done
@@ -97,6 +98,9 @@ maxnet 0.1.4, xgboost 3.4.2.1, ranger 0.18.0; EOT20 tides present).
 | 2026-12-11 | report split into short installments (user: two A4 pages at most). Part 1 = the one-stage model and its effects only (importance, scenarios, replies to follow); compact effects figure `onestage_effects_small.png` from `R/09` | done | `doc/report_part1_onestage_20261211.{html,docx}`, artifact 1mxjuGzokerzCmqbj7iDa4 |
 | 2026-12-14 | **back to MaxEnt** (user): the one-stage model refitted with maxnet, features fixed to the same formula; all of R/08–R/18 rerun into `output_maxent/`, figures redrawn; part 1 rewritten with the MaxEnt numbers | done | §3s; part 1 docx, artifact 1mxjuGzokerzCmqbj7iDa4 v3 |
 | 2026-12-14 | reply part 2 = importance (MaxEnt), two pages | done | §3s; `doc/report_part2_importance_20261214.{html,docx}` |
+| 2026-12-14 | importance figure axes relabelled "重要度（%）" (user: the old axis text was hard to read); panel titles say what sums to 100% | done | R/17; part 2 artifact FjrkD4yk… v2 |
+| 2026-12-14 | reply part 3 = flow-regulation scenarios (MaxEnt), two pages; R/11 writes a compact figure | done | §3s; `doc/report_part3_scenarios_20261214.{html,docx}`, artifact VVdJx1EL7j1UXJahJnT8aV |
+| 2026-12-14 | kelp L = 500 km scenarios + kelp top-1% check (R/19); report v4 rewritten with the MaxEnt numbers | done | §3s; artifact 35BWsS5JSBtYhBrmpnnjCi v5 |
 
 Environment notes: conda-forge GDAL needs `libgdal-hdf5 libgdal-netcdf` or terra
 cannot open the EOT20 `.nc` files (run halts at the tidal step). Running three
@@ -850,8 +854,27 @@ Outputs: `output_maxent/onestage_*.csv` (logistic ones stay in
 MaxEnt (logistic English figures copied to `output_onestage_logistic/`).
 Part 1 of the reply rewritten with these numbers (model row: MaxEnt, one per
 group, features limited to linear + quadratic SST; table 1 as above; §3 AUC
-compared with the manuscript's lqph MaxEnt). Report v4
-(`doc/report_onestage_20261208.*`) still has the logistic numbers.
+compared with the manuscript's lqph MaxEnt).
+
+**Kelp decay length and top-1% (R/19).** Under MaxEnt the exp(−D/L) profile
+is best for kelp at the edge of the grid (2–500 km; deviance above the best:
+150 km +11, 200 km +2.7, 500 km 0; seagrass and mangrove 50 km in every
+draw), so L = 150 km is no longer "kelp's best L". R/19 adds L = 500 km with
+the R/10/R/18 RNG stream (its L = 150 km numbers reproduce R/18): kelp 50%
+−7.0 [−11.8, −1.8], 70% −9.1 [−16.9, −0.8] (150 km: −5.5 / −7.2). The
+sand/mud coasts that the logistic map put in the kelp top 1% are gone: Río de
+la Plata / Buenos Aires 0 of 42 cells, Jiangsu 1 of 36 (138 top-1% cells).
+Species: discharge negative in 14/19, shrunk to 0 in 4, positive in 1
+(*A. germinans*, n.s.); *E. cava* distance 0.59.
+
+**Reports.** Part 3 (scenarios, two pages, `onestage_scenarios_small.png`
+from R/11) and report v4 (`doc/report_onestage_20261208.*`, dated 12-14, 20
+pages in Word) now carry these numbers. v4 §4 tells the co-author what moved
+from the 12-08 logistic version (signs, ranks, shares unchanged; ratios
+closer to 1 and smaller scenario declines because presences join the
+background — without that, distance coefficients are 2–4× larger, logistic
+size). The logistic v4 HTML is kept only in the session scratchpad and git
+history.
 
 ---
 

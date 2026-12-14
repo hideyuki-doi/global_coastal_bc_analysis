@@ -29,12 +29,13 @@ ECO <- c("Seagrass", "Mangrove", "Kelp")
 imp <- read.csv(file.path(root, "onestage_imp_reps.csv")) |>
   dplyr::mutate(share = 100 * shapley / d2_full, lshare = 100 * local / (d2_full - d2_sst))
 eco <- dplyr::filter(imp, is.na(species))
-L <- if (F$EN) list(xa = "Share of what the model explains (%)", xb = "Share of the gain beyond SST (%)",
-                    ta = "a  All five variables", tb = "b  The four beyond SST",
-                    sp_x = "Share of the gain beyond SST (%)") else
-  list(xa = "説明できる部分のうちの割合（%）", xb = "水温以外で説明できる分の内訳（%）",
-       ta = "a  5つの変数すべて", tb = "b  水温以外の4つ",
-       sp_x = "水温以外で説明できる分の内訳（%）")
+# user 2026-12-14: axis = plain "importance"; the panel titles say what sums to 100%
+L <- if (F$EN) list(xa = "Importance (%)", xb = "Importance (%)",
+                    ta = "a  All five variables (sum 100%)", tb = "b  The four beyond SST (sum 100%)",
+                    sp_x = "Importance among the four beyond SST (%)") else
+  list(xa = "重要度（%）", xb = "重要度（%）",
+       ta = "a  5つの変数（合計100%）", tb = "b  水温以外の4つ（合計100%）",
+       sp_x = "水温以外の4つの中での重要度（%）")
 
 band <- function(d, col) d |> dplyr::group_by(Type, var) |>
   dplyr::summarise(est = median(.data[[col]][boot == 0]), lo = quantile(.data[[col]], .025),
@@ -53,7 +54,7 @@ dot <- function(d, xlab, title, lim, sign = NULL) {
                        family = F$th$text$family, position = position_dodge(width = 0.6), show.legend = FALSE)
   g + scale_colour_manual(values = F$pal, name = NULL) +
     scale_x_continuous(limits = lim, expand = expansion(mult = c(0, 0.02))) +
-    labs(x = xlab, y = NULL, title = title) + F$th
+    labs(x = xlab, y = NULL, title = title) + F$th + theme(plot.title.position = "plot")
 }
 # direction of each local effect: sign of the coefficient (median of the
 # full-data fits), bracketed when the 95% interval over draws × bootstrap includes 0

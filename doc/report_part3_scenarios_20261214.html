@@ -1,0 +1,89 @@
+<title>流量規制シナリオ（回答その3）</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: third of several short replies to a co-author, two A4 pages at most
+   IDEA one topic only: what river-flow regulation does to coastal suitability, and how robust it is
+   PICTURE the scenario plot (gradient; pathways at 50%) under the conclusion
+   COLOUR white ground, near-black ink, one deep teal for headings and marks of significance
+   TYPE Noto Sans JP 700 for headings, 400 for text
+   LAYOUT one reading column up to 760px; tables scroll on phones */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111517);--ink:light-dark(#16191d,#e6e9ea);--muted:light-dark(#545b61,#a5adb2);--teal:light-dark(#0b5d63,#6fc3c9);--rule:light-dark(#d9dee1,#2c3337);--soft:light-dark(#eef5f5,#18272a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.75 "Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif;overflow-x:clip;margin:0}
+main{max-width:760px;margin:0 auto;padding-block:clamp(28px,5vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+h1{font-size:clamp(26px,4vw,34px);line-height:1.25;letter-spacing:-.01em;margin:0 0 6px}
+h2{font-size:21px;line-height:1.35;color:var(--teal);margin:40px 0 10px;padding-top:14px;border-top:1px solid var(--rule)}
+p{margin:10px 0}
+.date{color:var(--muted);margin:0 0 18px}
+.lead{background:var(--soft);border-radius:6px;padding:14px 20px;margin:18px 0}
+.lead p{margin:6px 0}
+img.fig{display:block;width:100%;max-width:640px;height:auto;background:#fff;border-radius:4px;margin:16px auto 6px}
+p.cap{font-size:14px;color:var(--muted);margin:4px 0 18px}
+.scroll{overflow-x:auto;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border-bottom:1px solid var(--rule);padding:7px 10px;text-align:left;vertical-align:top}
+th{font-weight:700;border-bottom:2px solid var(--ink)}
+td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
+strong{font-weight:700}
+td strong{color:var(--teal)}
+ul{padding-left:1.3em}
+li{margin:5px 0}
+.next{color:var(--muted);font-size:15px}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}}
+</style>
+</style>
+
+<main>
+<h1>回答その3：流量規制シナリオ</h1>
+<p class="date">2026年12月14日（その1・その2と同じ MaxEnt のモデルから）</p>
+
+<div class="lead">
+<p><strong>結論：</strong>ダムで河川流量が減ると、3群とも沿岸の好適度が下がります（70%減で海草 −5.0%、マングローブ −7.7%、コンブ −4.3%）。主な経路は群で違い、<strong>海草とコンブは河川とのつながりが弱まること、マングローブは水が澄むこと</strong>で下がります。仮定を変えても減り続けるのはマングローブで、コンブの減少は仮定によっては消えます。</p>
+</div>
+
+<img class="fig" src="reply_figs/onestage_scenarios_small.png" alt="流量規制シナリオ">
+<p class="cap">図1　(a) 流量の減少率と、沿岸の平均好適度の変化。(b) 50%減少時の経路別の変化と、流量そのものの減少も加えた場合（感度分析）。点は中央値、線は95%区間。</p>
+
+<h2>1　主な結果</h2>
+<p>原稿 v5 と同じ2つの経路で計算しました。水が澄む経路（濁度 Kd490 が減り、σk を通して効く）と、河川とのつながりが弱まる経路（実効的な距離が延びる）で、どちらも河口から離れるほど弱まります（e<sup>−d/50 km</sup>）。水温・塩分・流量は固定し、沿岸 13,707 格子の平均好適度の変化を見ました。</p>
+
+<div class="scroll"><table>
+<colgroup><col style="width:31%"><col style="width:23%"><col style="width:23%"><col style="width:23%"></colgroup>
+<tr><th>沿岸の平均好適度の変化</th><th>海草</th><th>マングローブ</th><th>コンブ</th></tr>
+<tr><td>流量 30% 減</td><td class="n"><strong>−2.2%</strong>（−3.3〜−1.3）</td><td class="n"><strong>−3.1%</strong>（−4.1〜−2.3）</td><td class="n"><strong>−2.0%</strong>（−3.2〜−0.9）</td></tr>
+<tr><td>流量 50% 減</td><td class="n"><strong>−3.6%</strong>（−5.6〜−2.0）</td><td class="n"><strong>−5.2%</strong>（−7.0〜−3.9）</td><td class="n"><strong>−3.2%</strong>（−5.3〜−1.2）</td></tr>
+<tr><td>流量 70% 減</td><td class="n"><strong>−5.0%</strong>（−8.0〜−2.7）</td><td class="n"><strong>−7.7%</strong>（−10.3〜−5.6）</td><td class="n"><strong>−4.3%</strong>（−7.4〜−1.2）</td></tr>
+<tr><td>50%減：水が澄む経路だけ</td><td class="n">−1.1%（−3.0〜+0.2）</td><td class="n"><strong>−3.3%</strong>（−5.2〜−1.8）</td><td class="n">0.0%（−2.1〜+2.3）</td></tr>
+<tr><td>50%減：距離の経路だけ</td><td class="n"><strong>−2.4%</strong>（−3.1〜−1.8）</td><td class="n"><strong>−1.9%</strong>（−2.4〜−1.5）</td><td class="n"><strong>−3.3%</strong>（−3.9〜−2.6）</td></tr>
+</table></div>
+<p class="cap">表1　括弧内は95%区間（背景点の引き直し10回 ×（全データ＋1°格子のブートストラップ20回）＝210通り）。太字は95%区間が0をまたがないもの。</p>
+<ul>
+<li><strong>海草とコンブ</strong>は、主に距離の経路で下がります。水が澄む経路はどちらも0をまたぎます。</li>
+<li><strong>マングローブ</strong>は両方の経路で下がり、水が澄む経路のほうが大きくなります。σk の重要度がマングローブで高いこと（その2）と対応します。</li>
+<li>変化は河口の近くに集中します（減少の95%が河口から100 km 以内）。</li>
+</ul>
+
+<h2>2　確認：仮定を変えた場合</h2>
+<div class="scroll"><table>
+<colgroup><col style="width:31%"><col style="width:23%"><col style="width:23%"><col style="width:23%"></colgroup>
+<tr><th>流量50%減での変化</th><th>海草</th><th>マングローブ</th><th>コンブ</th></tr>
+<tr><td>主解析（表1）</td><td class="n"><strong>−3.6%</strong>（−5.6〜−2.0）</td><td class="n"><strong>−5.2%</strong>（−7.0〜−3.9）</td><td class="n"><strong>−3.2%</strong>（−5.3〜−1.2）</td></tr>
+<tr><td>流量そのものの減少も加える</td><td class="n"><strong>−2.7%</strong>（−4.9〜−1.2）</td><td class="n"><strong>−5.0%</strong>（−6.7〜−3.8）</td><td class="n">−1.8%（−3.8〜+0.5）</td></tr>
+<tr><td>同、流量を一律に下げる</td><td class="n">−1.4%（−4.1〜+1.8）</td><td class="n"><strong>−4.7%</strong>（−6.4〜−3.0）</td><td class="n">+0.6%（−2.2〜+4.3）</td></tr>
+<tr><td>町までの距離を加える</td><td class="n"><strong>−2.5%</strong>（−4.2〜−0.9）</td><td class="n"><strong>−3.9%</strong>（−5.3〜−2.5）</td><td class="n">−1.9%（−3.2〜+1.1）</td></tr>
+<tr><td>ブートストラップを10°格子で</td><td class="n"><strong>−3.6%</strong>（−6.8〜−0.8）</td><td class="n"><strong>−5.2%</strong>（−7.8〜−3.0）</td><td class="n">−3.2%（−7.1〜+0.3）</td></tr>
+<tr><td>出現率の仮定 ×1/4 ／ ×4</td><td class="n">−1.3% ／ −5.3%</td><td class="n">−1.9% ／ −7.8%</td><td class="n">−1.8% ／ −4.6%</td></tr>
+<tr><td>減衰距離 500 km</td><td class="n">—</td><td class="n">—</td><td class="n"><strong>−7.0%</strong>（−11.8〜−1.8）</td></tr>
+</table></div>
+<p class="cap">表2　太字は95%区間が0をまたがないもの。町までの距離は調査努力の目安。減衰距離 500 km はコンブで当てはまりが最もよい値（調べた範囲の上限。150 km では −5.5%）。出現率の仮定の行は全データでの当てはめのみ。</p>
+<ul>
+<li><strong>マングローブ</strong>はどの確認でもはっきり減り、減少が最も大きい群です。<strong>海草</strong>は、流量を一律に下げる場合を除いて減ります。<strong>コンブ</strong>は、流量そのものの減少や調査努力を加えたり、10°格子にしたりすると、95%区間が0をまたぎます。</li>
+<li><strong>流量そのものの経路を主解析に入れない理由：</strong>流量の効果（大きな川の近くほど少ない）は川どうしの比較から得たもので、ダムで同じ川の流量を減らしたときの変化を表すとは限らないためです。単独では、海草とコンブで好適度が少し上がる向き（+0.9%、+1.5%）に働きます。</li>
+<li><strong>%の大きさ</strong>は、MaxEnt の出力が置く出現率の仮定で数倍変わります。在データと背景点からは決まらないので、%の値そのものより、向きと経路の内訳を主に読むのが適当です。</li>
+<li><strong>原稿 v5 との違い：</strong>原稿の値（70%減で海草 −8.3%、マングローブ −6.0%、コンブ −3.1%）は2段階モデルの種ごとの平均で、コードの不具合で距離の経路が入っていませんでした（修正済み。回答書で開示が必要です）。今回の種ごとの平均は −13.4%、−12.9%、−16.0% で、群全体より大きく出ます（濁った水を好む種が、水が澄むと減るため）。</li>
+</ul>
+</main>

@@ -76,6 +76,9 @@ pb <- ggplot(pw, aes(pct, path, colour = Type, group = factor(Type, levels = rev
 p <- (pa | pb) + plot_layout(widths = c(1, 1.15), guides = "collect") & theme(legend.position = "bottom")
 ggsave(file.path(out, "onestage_scenarios.png"), p, width = 185, height = 100, units = "mm", dpi = 250, bg = "white")
 if (EN) ggsave(file.path(out, "onestage_scenarios.pdf"), p, width = 185, height = 100, units = "mm", device = cairo_pdf)
+# compact copy for the two-page reply (doc/report_part3_*): same plot, text larger relative to the panels
+if (!EN) ggsave(file.path(out, "onestage_scenarios_small.png"), p & theme(legend.box.margin = margin(-6, 0, 0, 0)),
+                width = 160, height = 80, units = "mm", dpi = 250, bg = "white")
 
 # ── maps ─────────────────────────────────────────────────────────────────────
 maps  <- readRDS(file.path(root, "onestage_maps.rds")) |> dplyr::mutate(Type = ty(as.character(Type)))
