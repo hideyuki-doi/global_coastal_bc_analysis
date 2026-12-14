@@ -21,7 +21,7 @@
 #            refit without those points.
 #   turb     R² of log Kd490 on salinity + SST, on log distance + log
 #            discharge, and on all four (background; presences + background).
-#   Lprof    profile of L in exp(−D/L) with the bayesglm fit (R/14 uses glm).
+#   Lprof    profile of L in exp(−D/L) with fit() (bayesglm in the logistic runs).
 #   QxD      gain in D² from a distance × discharge interaction.
 #
 # Outputs (in <root>): onestage_sens_coef.csv, onestage_sens_local.csv,
@@ -92,8 +92,8 @@ local_split <- function(dd, locals) {
   })
   data.frame(var = nm, local = unname(phi), d2_full = v(nm), d2_sst = v(character(0)))
 }
-scen_pct <- function(X, cf, keep = MAIN_SC) {
-  m <- sapply(X[keep], function(x) mean(plogis(as.numeric(x %*% cf))))
+scen_pct <- function(X, cf, keep = MAIN_SC, dd = NULL) {
+  m <- sapply(X[keep], function(x) mean(inv_link(eta_of(x, cf, dd))))
   data.frame(scenario = keep, mean_suit = unname(m), pct = unname(100 * (m / m[["Baseline"]] - 1)))
 }
 scen_designs_L <- function(g, P, L) {
@@ -120,7 +120,7 @@ res <- parallel::mclapply(runs, function(d) {
   P$bc$z_log_city <- (P$bc$log_city - mu_c) / sd_c; P$bg$z_log_city <- (P$bg$log_city - mu_c) / sd_c
   X    <- scen_designs(grid0, P)
   zc   <- (log10(city_grid + 1) - mu_c) / sd_c
-  Xc   <- lapply(X, function(x) cbind(x, zc))
+  Xc   <- lapply(X, function(x) cbind(x, z_log_city = zc))
   X150 <- scen_designs_L(grid0, P, 150)
   co <- list(); lo <- list(); sc <- list(); mi <- list()
   add_coef <- function(check, b, tp, cf) co[[length(co) + 1]] <<-
@@ -135,7 +135,7 @@ res <- parallel::mclapply(runs, function(d) {
       dd <- if (b == 0) df else boot_cells(df)
       cf <- coef(fit(dd, FORM))[TERMS]
       add_coef("main_check", b, tp, cf[c("z_sigk", "z_log_dist")])
-      add_scen("L150", b, tp, scen_pct(X150, cf))
+      add_scen("L150", b, tp, scen_pct(X150, cf, dd = dd))
     }
   }
   # (2) city and (3) 10-degree blocks
@@ -146,21 +146,25 @@ res <- parallel::mclapply(runs, function(d) {
       dd <- if (b == 0) df else boot_cells(df)
       cf <- coef(fit(dd, FORM_C))[c(TERMS, "z_log_city")]
       add_coef("city", b, tp, cf[-1])
-      add_scen("city", b, tp, scen_pct(Xc, cf))
+      add_scen("city", b, tp, scen_pct(Xc, cf, dd = dd))
       lo[[length(lo) + 1]] <- cbind(data.frame(check = "city", seed = P$seed, boot = b, Type = tp), local_split(dd, LOC5))
       if (b > 0) {
         d10 <- boot_cells(df10)
         cf <- coef(fit(d10, FORM))[TERMS]
         add_coef("block10", b, tp, cf[-1])
-        add_scen("block10", b, tp, scen_pct(X, cf))
+        add_scen("block10", b, tp, scen_pct(X, cf, dd = d10))
         lo[[length(lo) + 1]] <- cbind(data.frame(check = "block10", seed = P$seed, boot = b, Type = tp), local_split(d10, LOC4))
       }
     }
     # (4) background weight (prevalence assumption), full data
+    # For MaxEnt the slopes do not depend on a background weight; the same
+    # assumption sits in the intercept of the cloglog output, so it is shifted
+    # by −log(w) (the logistic fit with background × w shifts it about as much).
     for (wm in c(0.25, 4)) {
-      cf <- coef(fit_w(df, FORM, wm))[TERMS]
+      if (FIT_METHOD == "maxent") { cf <- coef(fit(df, FORM))[TERMS]; cf[1] <- cf[1] - log(wm) }
+      else cf <- coef(fit_w(df, FORM, wm))[TERMS]
       add_coef(sprintf("weight_x%g", wm), 0, tp, cf[-1])
-      add_scen(sprintf("weight_x%g", wm), 0, tp, scen_pct(X, cf, SCEN$name))
+      add_scen(sprintf("weight_x%g", wm), 0, tp, scen_pct(X, cf, SCEN$name, dd = df))
     }
     # (5) without points whose distance runs along a land-blocked route
     m5 <- fit(df[!df$blocked, ], FORM); add_coef("mouth_unblocked", 0, tp, coef(m5)[TERMS][-1])

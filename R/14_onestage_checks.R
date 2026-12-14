@@ -102,14 +102,12 @@ for (d in runs) {
       })
       aucs[[length(aucs) + 1]] <- data.frame(spec = sp, seed = P$seed, Type = tp, auc = mean(au, na.rm = TRUE), d2 = d2)
     }
-    # profile of the decay length L in exp(−D/L): deviance of the plain glm fit
-    # (the bayesglm profile in R/18 picks the same L: 50 / 20 / 200 km)
+    # profile of the decay length L in exp(−D/L): deviance of the fit()
+    # estimator (MaxEnt since 2026-12-14; the 2026-12-08 runs used plain glm here)
     for (L in c(2, 5, 10, 20, 50, 100, 200, 500)) {
       dd <- df; e <- exp(-dd$dist_km / L)
       dd$z_e <- (e - mean(exp(-P$bg$dist_km / L))) / sd(exp(-P$bg$dist_km / L))
-      dd$w_ <- ifelse(dd$presence == 1, 1, sum(dd$presence == 1) / sum(dd$presence == 0))
-      m <- suppressWarnings(glm(presence ~ z_SST + I(z_SST^2) + z_Salinity + z_sigk + z_e + z_log_discharge,
-                                data = dd, family = binomial, weights = w_))
+      m <- fit(dd, presence ~ z_SST + I(z_SST^2) + z_Salinity + z_sigk + z_e + z_log_discharge)
       Lprof[[length(Lprof) + 1]] <- data.frame(seed = P$seed, Type = tp, L = L, deviance = deviance(m))
     }
   }

@@ -28,20 +28,24 @@ from GBIF. The log's first lines print `Occurrence table: data/bc_analysis.rds`
 pull did not bring it) and the run is using whatever old copy sits in the root.
 
 One-stage main analysis (after the ten struct draws in `output_bgseeds/` exist;
-each step takes seconds to minutes):
+each step takes seconds to minutes). Since 2026-12-14 the estimator is MaxEnt
+(`BC_FIT=maxent`, the default; §3s) and the outputs go to `output_maxent/`, whose
+`struct_s*` entries are symlinks to the draws in `output_bgseeds/`
+(`for d in output_bgseeds/struct_s*; do ln -sfn ../$d output_maxent/$(basename $d); done`).
+`output_bgseeds/onestage_*.csv` keep the logistic runs (`BC_FIT=bayes`).
 
 ```bash
-export OMP_NUM_THREADS=4 BC_N_BOOT=20
-Rscript R/08_onestage_glm.R output_bgseeds          # effects, CV AUC
-Rscript R/10_onestage_scenarios.R output_bgseeds    # regulation scenarios (after 08)
-Rscript R/12_onestage_species.R output_bgseeds      # species models
-Rscript R/14_onestage_checks.R output_bgseeds       # co-author's alternatives
-Rscript R/15_onestage_rf.R output_bgseeds           # random forest check
-BC_CORES=8 Rscript R/16_onestage_importance.R output_bgseeds    # importance (Shapley D²), ~6 min on 8 cores
-BC_CORES=8 Rscript R/18_onestage_sensitivity.R output_bgseeds   # review checks (city, 10° blocks, weights, L, mouth), ~4 min
+export OMP_NUM_THREADS=1 BC_N_BOOT=20
+Rscript R/08_onestage_glm.R output_maxent          # effects, CV AUC
+Rscript R/10_onestage_scenarios.R output_maxent    # regulation scenarios (after 08)
+Rscript R/12_onestage_species.R output_maxent      # species models
+Rscript R/14_onestage_checks.R output_maxent       # co-author's alternatives
+Rscript R/15_onestage_rf.R output_maxent           # random forest check
+BC_CORES=8 Rscript R/16_onestage_importance.R output_maxent    # importance (Shapley split of the gain), ~9 min on 8 cores
+BC_CORES=8 Rscript R/18_onestage_sensitivity.R output_maxent   # review checks (city, 10° blocks, weights, L, mouth), ~5 min; needs PROJ_DATA
 for L in "output_onestage en" "doc/reply_figs ja"; do
   for f in 09_onestage_figs 11_onestage_scenario_figs 13_onestage_species_figs 17_onestage_importance_figs; do
-    Rscript R/$f.R output_bgseeds $L; done; done
+    Rscript R/$f.R output_maxent $L; done; done
 ```
 
 The scripts are independent except 10 after 08 (10 checks it reproduces 08's
@@ -91,6 +95,8 @@ maxnet 0.1.4, xgboost 3.4.2.1, ranger 0.18.0; EOT20 tides present).
 | 2026-12-08 | scenarios: v5 two pathways made main again, discharge pathway → sensitivity (`R/10`, `R/12` rerun); report v3 | done | §3q; artifact version 3 |
 | 2026-12-08 | internal review (3 reviewers: co-author view, statistics/code, numbers); sensitivity checks `R/18`; figures redrawn (direction marks, italics, labels); report v4 | done | §3r; artifact version 4 |
 | 2026-12-11 | report split into short installments (user: two A4 pages at most). Part 1 = the one-stage model and its effects only (importance, scenarios, replies to follow); compact effects figure `onestage_effects_small.png` from `R/09` | done | `doc/report_part1_onestage_20261211.{html,docx}`, artifact 1mxjuGzokerzCmqbj7iDa4 |
+| 2026-12-14 | **back to MaxEnt** (user): the one-stage model refitted with maxnet, features fixed to the same formula; all of R/08–R/18 rerun into `output_maxent/`, figures redrawn; part 1 rewritten with the MaxEnt numbers | done | §3s; part 1 docx, artifact 1mxjuGzokerzCmqbj7iDa4 v3 |
+| 2026-12-14 | reply part 2 = importance (MaxEnt), two pages | done | §3s; `doc/report_part2_importance_20261214.{html,docx}` |
 
 Environment notes: conda-forge GDAL needs `libgdal-hdf5 libgdal-netcdf` or terra
 cannot open the EOT20 `.nc` files (run halts at the tidal step). Running three
@@ -741,6 +747,111 @@ the process-separation answer; §6 methods + limitations. Figures: Fig. 1b
 signs, Fig. 2 without the log-odds axis, Fig. 3 σk axis as × expected
 turbidity, italics in A1/A2, species labels in A3, English titles no longer
 clipped.
+
+
+### 3s. Back to MaxEnt (new, 2026-12-14)
+
+User (2026-12-14), after asking why the one-stage model had become a logistic
+regression: "MaxEnt に戻して。1モデルもそれでやり直して、同じ結果でいい". The
+co-author's request (one stage, distance independent, read the sign and size
+of each effect) had not named an estimator; the logistic choice was ours.
+
+**Estimator** (`R/onestage_lib.R`, `BC_FIT=maxent`, default now). maxnet with
+the features fixed to the model formula — SST linear + quadratic, salinity,
+σk, log D, log Q linear — instead of the automatic lqph set, so each variable
+keeps one coefficient (change in log relative occurrence per coastal SD;
+exp = multiplicative change, the analogue of the odds ratio). regmult 2 and
+presences added to the background, both as the manuscript's maxnet calls
+(the addition is done with a row-key match instead of maxnet's O(n²)
+`identical()` loop; same rows). Prediction: cloglog, clamped to the training
+range (maxnet defaults; `eta_of()` clamps the scenario design matrices the
+same way). Importance: "deviance" = −2 Σ log density of the presences
+(normalised over the background), null = 2 n log N, so D² = training gain /
+log N; Shapley split as before. A one-feature model gets an all-zero dummy
+column (glmnet needs two columns; first R/16 pass failed on this, rerun).
+Same draws, seeds and resamples as the logistic runs (R/10 and R/18 reproduce
+R/08's coefficients: max |diff| 5e-16).
+
+**Why the coefficients are about half the logistic ones.** Not the penalty
+(regmult 0.01 moves the four local effects by ≤ 0.02; only mangrove's SST
+terms shrink noticeably, quadratic −1.44 → −0.95) but the presences in
+the background: ~600 presences join ~1,200 background points, a third of it,
+which pulls every slope toward 0. Logistic without that contamination and
+MaxEnt without it (`BC_ADDSAMPLES=0`, `output_maxent_noadd/`, R/08 only) agree
+in size: distance 0.53 / 0.45 / 0.45, kelp salinity 1.66, mangrove σk 1.15.
+Kept the manuscript's default; relative sizes and signs do not depend on it.
+
+**Effects** (exp(b) per coastal SD, median [95%], sg / mg / kp; R/08):
+SST 1 SD from the optimum 0.41 [0.35, 0.47] / 0.39 [0.30, 0.47] / 0.11 [0.08, 0.14];
+distance 0.76 [0.70, 0.81] / 0.80 [0.76, 0.84] / 0.71 [0.66, 0.76];
+salinity 1.01 / 1.00 / 1.29 [1.14, 1.47]; σk 1.04 / 1.13 [1.07, 1.23] / 1.00;
+discharge 0.91 [0.84, 0.997] / 0.98 / 0.88 [0.79, 0.97]. T_opt 18.5 / 29.3 /
+13.2 °C. Climate-matched background, no SST: distance 0.77 / 0.84 / 0.78, kelp
+salinity 1.28, mangrove salinity 0.96 (the logistic flip to 0.65 is gone).
+CV AUC: this model 0.759 / 0.876 / 0.899; MaxEnt lqph (manuscript features)
+0.743 / 0.864 / 0.904; logistic 0.761 / 0.868 / 0.912. Same pattern as the
+logistic runs: SST largest; besides SST distance strongest in all three;
+salinity only kelp, σk only mangrove; discharge small, negative.
+
+**Species (R/12).** Distance < 1 in 19/19, interval excludes 1 in 16 (not
+*P. oceanica* 0.82, *P. australis* 0.92, *C. tagal* 0.69). σk positive with
+interval excluding 1: *Z. marina* 1.66, *Z. noltii* 2.01, *A. marina* 1.42,
+*R. mangle* 1.55, *A. germinans* 1.46, *S. latissima* 1.68, *L. digitata*
+1.51; negative: *E. cava* 0.79 (*P. oceanica* 0.81, *E. radiata* 0.92 n.s.).
+Salinity again a region marker (*P. oceanica* 31, *L. hyperborea* 17, *P.
+australis* 8.6, *E. radiata* 6.0). Thinned refit: same sign 19/19 distance
+and salinity, 18/19 σk and discharge. Species-mean scenarios 50% −9.5 / −9.0 /
+−11.3, 70% −13.4 / −12.9 / −16.0 (larger than the logistic species means).
+
+**Scenarios (R/10; % change in mean cloglog suitability).** 30% −2.2 / −3.1 /
+−2.0; 50% −3.6 / −5.2 / −3.2; 70% −5.0 [−8.0, −2.7] / −7.7 [−10.3, −5.6] /
+−4.3 [−7.4, −1.2] (all exclude 0; kelp now too). Pathways at 50%: Kd490 (σk)
+−1.1 / −3.3* / 0.0; distance −2.4* / −1.9* / −3.3*. Discharge pathway alone
++0.9 / +0.2 / +1.5*; added to the two, 50% −2.7 / −5.0 / −1.8 (kelp interval
+crosses 0); discharge × (1 − f) everywhere −1.4 / −4.7 / +0.6. Intercept-free
+Σe^η: 50% −6.2 / −8.9 / −5.2.
+
+**Alternatives (R/14).** No distance: AUC −0.039 / −0.029 / −0.022, σk takes
+over (σk 1.16 / 1.26 / 1.16). 1/(D+1): AUC −0.021 / −0.010 / −0.018. exp(−D/50) ≈ log D.
+σk STx / T / raw log K: identical fits. + catchment area: kelp AUC +0.004.
+**Random forest (R/15):** CV AUC 0.744 / 0.858 / 0.879, below MaxEnt in 28/30
+draw × ecosystem pairs; PD directions as before.
+
+**Sensitivity (R/18).** City: distance 0.76 → 0.83 / 0.80 → 0.88 / 0.71 →
+0.77, all still excluding 1; city 0.80 / 0.83 / 0.81; distance first among the
+four environmental local variables in 100 / 97 / 98%; scenarios 50% −2.5
+[−4.2, −0.9] / −3.9 [−5.3, −2.5] / −1.9 [−3.2, +1.1] (kelp decline gone, as
+with the logistic model). 10° blocks: distance excludes 1 everywhere; 50%
+seagrass [−6.8, −0.8], mangrove [−7.8, −3.0], kelp [−7.1, +0.3]. Background
+weight (for MaxEnt: intercept shifted by −log w) ×0.25 / ×4: 50% −1.3 / −5.3,
+−1.9 / −7.8, −1.8 / −4.6. L = 150 km: kelp 50% −5.5 [−9.0, −1.7]. L profile
+best 50 / 50 / 500 km. Refit without land-blocked routes: distance 0.66 /
+0.71 / 0.75. Q × D: ΔD² ≤ 0.0004.
+
+**Importance (R/16, Shapley split of the gain).** Training gain full model
+0.22 / 0.39 / 0.66 (SST alone 0.16 / 0.32 / 0.57; D² = gain / log N 0.029 /
+0.052 / 0.089). Share (%): SST 60 / 68 / 74; distance 26 / 19 / 15; σk 5 / 7 /
+5; salinity 5 / 5 / 3; discharge 1.4 / 0.2 / 1.9. Local split (% of the gain
+over SST): distance 79 / 65 / 63 (first in 100 / 96 / 100% of draws × boots);
+σk 11 / 34 / 5; salinity 0.2 / 0.8 / 21; discharge 9 / 0.5 / 12. Species: top
+local variable distance 11/19, salinity 5 (*P. oceanica*, *P. australis*,
+*L. hyperborea*, *E. radiata*, *A. marina*), σk 3 (*L. digitata*, *S.
+latissima*, *R. mangle*); never discharge. Practically the logistic numbers
+(§3q). City check: city 51 / 48 / 35%, distance 37 / 32 / 37%, distance first
+among the four environmental variables 100 / 97 / 98%. The first R/16 rerun
+printed garbage after writing the CSV because the script's header was edited
+while it ran (Rscript reads the file lazily) — summaries re-run from the CSV;
+do not edit a script while Rscript runs it. Reply part 2 (importance, two
+pages): `doc/report_part2_importance_20261214.{html,docx}`, compact figure
+`onestage_importance_small.png` from R/17.
+
+Outputs: `output_maxent/onestage_*.csv` (logistic ones stay in
+`output_bgseeds/`); figures in `output_onestage/` and `doc/reply_figs/` now
+MaxEnt (logistic English figures copied to `output_onestage_logistic/`).
+Part 1 of the reply rewritten with these numbers (model row: MaxEnt, one per
+group, features limited to linear + quadratic SST; table 1 as above; §3 AUC
+compared with the manuscript's lqph MaxEnt). Report v4
+(`doc/report_onestage_20261208.*`) still has the logistic numbers.
 
 ---
 

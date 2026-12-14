@@ -4,7 +4,9 @@
 #   BC_N_BOOT=20 BC_CORES=8 Rscript R/16_onestage_importance.R output_bgseeds
 #
 # User decision 2026-12-08: compare the variables by importance rather than
-# by AUC. Importance = the share of the model's explained deviance that each
+# by AUC. (MaxEnt since 2026-12-14: "deviance" = −2 × log density of the presences,
+# so D² = training gain / log N; see R/onestage_lib.R.)
+# Importance = the share of the model's explained deviance that each
 # variable carries (Shapley split of D² over all 32 subsets of SST, salinity,
 # σk, distance and discharge; R/onestage_lib.R: d2_subsets(), shapley_of()).
 # Three views from the same fits:

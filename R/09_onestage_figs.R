@@ -5,11 +5,12 @@
 #   Rscript R/09_onestage_figs.R output_bgseeds doc/reply_figs  ja
 #
 #   onestage_effects.png   standardised effect of SST, salinity, σk, distance and
-#                          discharge per ecosystem (log-odds per coastal SD, shown
-#                          as an odds ratio), median and 95% over draws × bootstrap.
-#                          SST is quadratic: its row is exp(b_quad), the odds ratio
+#                          discharge per ecosystem (coefficient per coastal SD, shown
+#                          as exp(b): the change in MaxEnt relative occurrence; an odds
+#                          ratio in the logistic runs), median and 95% over draws × bootstrap.
+#                          SST is quadratic: its row is exp(b_quad), the change
 #                          for 1 coastal SD (≈ 11.6 °C) away from the optimum
-#   onestage_curves.png    relative odds of occurrence along each variable on
+#   onestage_curves.png    relative occurrence along each variable on
 #                          its own scale (1 = coastal mean), others held fixed;
 #                          band = 95% over draws × bootstrap
 # =============================================================================
@@ -32,7 +33,7 @@ e <- cf |> dplyr::filter(term %in% c(names(F$var_lab), "SST (quadratic)")) |>
   dplyr::summarise(est = median(estimate[boot == 0]), lo = quantile(estimate, .025),
                    hi = quantile(estimate, .975), .groups = "drop") |>
   dplyr::mutate(term = factor(eff_lab[term], levels = rev(eff_lab)), Type = F$ty(Type))
-br <- c(0.02, 0.05, 0.1, 0.25, 0.5, 1, 2)
+br <- c(0.02, 0.05, 0.1, 0.25, 0.5, 1, 1.5, 2)
 p1 <- ggplot(e, aes(est, term, colour = Type, group = factor(Type, levels = rev(levels(Type))))) +
   geom_vline(xintercept = 0, colour = "grey45") +
   geom_errorbar(aes(xmin = lo, xmax = hi), width = 0, linewidth = 0.8, orientation = "y",

@@ -3,12 +3,13 @@
 #
 #   OMP_NUM_THREADS=4 Rscript R/15_onestage_rf.R output_bgseeds
 #
-# The one-stage logistic model (R/onestage_lib.R) is chosen for readable signs
+# The one-stage model (R/onestage_lib.R; MaxEnt with fixed features since
+# 2026-12-14, logistic before) is chosen for readable signs
 # and sizes. A flexible model on exactly the same data and variables (SST,
 # salinity, σk, log distance; presences vs the whole coastal background) tells
 # (1) how much predictive skill the simple model gives up, and (2) whether the
 # direction and the importance ranking of each effect survive without the
-# logistic form (VARS from R/onestage_lib.R, so discharge is included since
+# linear form (VARS from R/onestage_lib.R, so discharge is included since
 # 2026-12-08). Balanced random
 # forest (ranger, 500 trees, presences up-weighted to the background total, as
 # PART 5b), ten background draws; spatial-block CV AUC on the same four

@@ -27,9 +27,10 @@ fig_setup <- function(lang = "en") {
                           log_dist = "Distance to mouth (km)", log_discharge = "Discharge (m³/s)") else
       c(SST = "水温（°C）", Salinity = "塩分（PSU）", sigk = "濁りの残差 σk（予想の何倍か）", log_dist = "河口からの距離（km）",
         log_discharge = "河川流量（m³/s）"),
-    or_x  = if (EN) "Odds ratio per coastal SD" else "1 SD 増えたときの出現しやすさ（オッズ比）",
-    coef_x = if (EN) "Standardised coefficient (log-odds per coastal SD)" else "標準化係数（log オッズ / 沿岸の 1 SD）",
-    rel_y = if (EN) "Relative odds of occurrence (coastal mean = 1)" else "出現しやすさ（沿岸の平均 = 1）")
+    # exp(coefficient): change in MaxEnt relative occurrence (odds ratio in the logistic runs)
+    or_x  = if (EN) "Change in relative occurrence per coastal SD (×)" else "1 SD 増えたときの出現しやすさの倍率",
+    coef_x = if (EN) "Standardised coefficient (per coastal SD)" else "標準化係数（沿岸の 1 SD あたり）",
+    rel_y = if (EN) "Relative occurrence (coastal mean = 1)" else "出現しやすさ（沿岸の平均 = 1）")
 }
 
 CURVE_RNG <- list(SST = c(0, 30), Salinity = c(25, 38), sigk = c(-1, 1), log_dist = log10(c(0.5, 500) + 1),

@@ -6,19 +6,22 @@
 # Co-author's comment of 2026-12-07: keep distance to the river mouth as an
 # independent predictor, fit one stage if possible, and read the relative
 # sign and size of each variable's effect; some loss of predictive skill is
-# acceptable. So: logistic regression, presences against the whole coastal
-# background, with
+# acceptable. So: one model per ecosystem, presences against the whole coastal
+# background (MaxEnt with fixed features since 2026-12-14; logistic in the
+# 2026-12-08–11 runs, BC_FIT=bayes — see R/onestage_lib.R), with
 #     SST (linear + quadratic: the thermal niche is unimodal),
 #     salinity, σk (log Kd490 not explained by salinity and SST), log10 distance,
 #     log10 discharge of the nearest river mouth (added 2026-12-08).
 # Predictors are standardised on the coastal background (mean 0, SD 1), so a
-# coefficient is the change in log-odds per SD of the coast's range, the same
-# scale for every variable and ecosystem.
+# coefficient is the change in log relative occurrence (MaxEnt) or log-odds
+# (logistic) per SD of the coast's range, the same scale for every variable
+# and ecosystem.
 #
 # Uncertainty: ten background draws (output_bgseeds/struct_s*) × N_BOOT
 # bootstrap resamples of 1-degree cells (spatial blocks). Predictive skill:
-# four longitude blocks, as in the main pipeline, for this GLM and for MaxEnt
-# fitted to the same variables. A climate-matched background without SST
+# four longitude blocks, as in the main pipeline, for this model, for MaxEnt
+# with the automatic features (lqph, regmult 2: the manuscript's setting) on
+# the same variables, and for the logistic model (bayesglm). A climate-matched background without SST
 # (the stage-2 analogue) is fitted as a check on whether the signs agree.
 #
 # Outputs: <root>/onestage_*.csv
@@ -30,6 +33,11 @@ source("R/onestage_lib.R")   # ECO, VARS, FORM, FORM2, prep(), fit(), make_df(),
 runs   <- list_draws(root)
 message(sprintf("%d background draws, %d bootstrap resamples each", length(runs), N_BOOT))
 auc_of <- function(y, p) as.numeric(pROC::auc(y, p, quiet = TRUE))
+fit_logit <- function(df, form) {
+  df$w_ <- ifelse(df$presence == 1, 1, sum(df$presence == 1) / sum(df$presence == 0))
+  suppressWarnings(arm::bayesglm(form, data = df, family = binomial, weights = w_, prior.scale = 2.5, prior.df = 1))
+}
+message("estimator: ", FIT_METHOD, if (FIT_METHOD == "maxent") sprintf(" (regmult %g, presences added to background: %s)", MX_REGMULT, MX_ADDSAMPLES) else "")
 
 coefs <- list(); skill <- list(); matched <- list(); scal <- list()
 for (d in runs) {
@@ -54,17 +62,18 @@ for (d in runs) {
     matched[[length(matched) + 1]] <- data.frame(seed = P$seed, Type = tp,
       term = c("Salinity", "sigk", "log_dist", "log_discharge"),
       estimate = unname(cm[c("z_Salinity","z_sigk","z_log_dist","z_log_discharge")]))
-    # spatial-block CV: GLM vs MaxEnt on the same variables
+    # spatial-block CV: this model vs MaxEnt (automatic features) vs logistic, same variables
     blk <- as.integer(cut(df$lon, seq(-180, 180, length.out = 5), include.lowest = TRUE))
     a <- sapply(sort(unique(blk)), function(k) {
       tr <- df[blk != k, ]; te <- df[blk == k, ]
-      if (length(unique(te$presence)) < 2) return(c(NA, NA))
+      if (length(unique(te$presence)) < 2) return(c(NA, NA, NA))
       g  <- auc_of(te$presence, predict(fit(tr, FORM), te, type = "response"))
       X  <- tr[, VARS]; mx <- maxnet::maxnet(tr$presence, X, maxnet::maxnet.formula(tr$presence, X, classes = "lqph"), regmult = 2)
-      c(g, auc_of(te$presence, as.numeric(predict(mx, te[, VARS], type = "cloglog"))))
+      c(g, auc_of(te$presence, as.numeric(predict(mx, te[, VARS], type = "cloglog"))),
+        auc_of(te$presence, predict(fit_logit(tr, FORM), te, type = "response")))
     })
     skill[[length(skill) + 1]] <- data.frame(seed = P$seed, Type = tp,
-      glm = mean(a[1, ], na.rm = TRUE), maxent = mean(a[2, ], na.rm = TRUE))
+      main = mean(a[1, ], na.rm = TRUE), maxent_lqph = mean(a[2, ], na.rm = TRUE), logistic = mean(a[3, ], na.rm = TRUE))
   }
   message("  done seed ", P$seed)
 }
@@ -79,7 +88,7 @@ cs <- coefs |> dplyr::group_by(Type, term) |>
                    lo = quantile(estimate, .025), hi = quantile(estimate, .975),
                    p_pos = mean(estimate > 0), .groups = "drop")
 write.csv(cs, file.path(root, "onestage_coef_summary.csv"), row.names = FALSE)
-message("\nstandardised coefficients (log-odds per background SD; median over draws, 95% over draws × bootstrap):")
+message("\nstandardised coefficients (per background SD; median over draws, 95% over draws × bootstrap):")
 print(as.data.frame(cs |> dplyr::mutate(dplyr::across(c(est, lo, hi), \(x) round(x, 2)))))
 message("\nthermal optimum (°C):")
 print(as.data.frame(coefs |> dplyr::filter(term == "SST (linear)") |> dplyr::group_by(Type) |>
@@ -88,7 +97,7 @@ print(as.data.frame(coefs |> dplyr::filter(term == "SST (linear)") |> dplyr::gro
 message("\nclimate-matched background, no SST (median over draws):")
 print(as.data.frame(matched |> dplyr::group_by(Type, term) |> dplyr::summarise(est = round(median(estimate), 2), .groups = "drop")))
 message("\nspatial-block CV AUC (median over draws):")
-print(as.data.frame(skill |> dplyr::group_by(Type) |> dplyr::summarise(glm = round(median(glm), 3), maxent = round(median(maxent), 3))))
+print(as.data.frame(skill |> dplyr::group_by(Type) |> dplyr::summarise(dplyr::across(c(main, maxent_lqph, logistic), \(x) round(median(x), 3)))))
 P <- prep(runs[1]); vif <- sapply(c("Seagrass","Mangrove","Kelp"), function(tp) {
   df <- make_df(P, tp); x <- df[, paste0("z_", VARS)]
   sapply(names(x), function(v) 1 / (1 - summary(lm(x[[v]] ~ ., data = x[, setdiff(names(x), v), drop = FALSE]))$r.squared))

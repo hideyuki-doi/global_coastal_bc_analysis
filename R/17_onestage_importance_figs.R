@@ -29,7 +29,7 @@ ECO <- c("Seagrass", "Mangrove", "Kelp")
 imp <- read.csv(file.path(root, "onestage_imp_reps.csv")) |>
   dplyr::mutate(share = 100 * shapley / d2_full, lshare = 100 * local / (d2_full - d2_sst))
 eco <- dplyr::filter(imp, is.na(species))
-L <- if (F$EN) list(xa = "Share of explained deviance (%)", xb = "Share of the gain beyond SST (%)",
+L <- if (F$EN) list(xa = "Share of what the model explains (%)", xb = "Share of the gain beyond SST (%)",
                     ta = "a  All five variables", tb = "b  The four beyond SST",
                     sp_x = "Share of the gain beyond SST (%)") else
   list(xa = "説明できる部分のうちの割合（%）", xb = "水温以外で説明できる分の内訳（%）",
@@ -62,12 +62,16 @@ sgn <- read.csv(file.path(root, "onestage_coef_reps.csv")) |>
   dplyr::group_by(Type, var = term) |>
   dplyr::summarise(m = median(estimate[boot == 0]), lo = quantile(estimate, .025), hi = quantile(estimate, .975),
                    .groups = "drop") |>
-  dplyr::mutate(lab = ifelse(m > 0, "+", "\u2212"), lab = ifelse(lo > 0 | hi < 0, lab, paste0("(", lab, ")"))) |>
+  # a MaxEnt (lasso) coefficient can be exactly 0 in most full-data fits: shown as (0)
+  dplyr::mutate(lab = ifelse(m > 0, "+", ifelse(m < 0, "\u2212", "0")),
+                lab = ifelse(lo > 0 | hi < 0, lab, paste0("(", lab, ")"))) |>
   dplyr::select(Type, var, lab)
 pa <- dot(band(eco, "share"), L$xa, L$ta, c(0, 80))
 pb <- dot(band(dplyr::filter(eco, var != "SST"), "lshare"), L$xb, L$tb, c(0, 105), sign = sgn)
 p  <- (pa | pb) + plot_layout(guides = "collect") & theme(legend.position = "bottom")
 save2(p, "onestage_importance", 185, 85)
+# compact copy for the two-page reply (doc/report_part2_*): same plot, text larger relative to the panels
+if (!F$EN) save2(p & theme(legend.box.margin = margin(-6, 0, 0, 0)), "onestage_importance_small", 160, 70)
 
 # ── species: local split, stacked ────────────────────────────────────────────
 auc <- read.csv(file.path(root, "onestage_sp_auc.csv")) |> dplyr::group_by(Type, species) |>

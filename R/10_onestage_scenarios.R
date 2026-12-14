@@ -3,7 +3,8 @@
 #
 #   OMP_NUM_THREADS=4 BC_N_BOOT=20 Rscript R/10_onestage_scenarios.R output_bgseeds
 #
-# The main analysis is now the one-stage logistic model of R/08_onestage_glm.R
+# The main analysis is now the one-stage model of R/08_onestage_glm.R (MaxEnt
+# with fixed features since 2026-12-14, cloglog output, clamped; logistic before)
 # (SST + SST², salinity, σk, log10 distance; presences against the whole
 # coastal background). This script re-runs PART 7 of blue_carbon_full.R with
 # that model in place of the two-stage MaxEnt:
@@ -55,11 +56,12 @@ for (d in runs) {
     for (b in 0:N_BOOT) {
       dd <- if (b == 0) df else boot_cells(df)
       cf <- coef(fit(dd, FORM))[TERMS]
-      p  <- lapply(X, function(x) plogis(as.numeric(x %*% cf)))
+      eta <- lapply(X, function(x) eta_of(x, cf, dd))   # clamped to dd's range for MaxEnt
+      p  <- lapply(eta, inv_link)                        # cloglog (MaxEnt) or logistic
       reps[[length(reps) + 1]] <- data.frame(seed = P$seed, boot = b, Type = tp,
         scenario = SCEN$name, mean_suit = sapply(p, mean),
         # check metric: expected relative occurrence, Σ e^η (independent of the intercept)
-        rel_occ = sapply(X, function(x) sum(exp(as.numeric(x %*% cf)))))
+        rel_occ = sapply(eta, function(e) sum(exp(e))))
       if (b == 0) {
         cellp[[length(cellp) + 1]] <- data.frame(seed = P$seed, Type = tp, cell = seq_len(nrow(grid0)),
           base = p$Baseline, d_kd = p$Kd490_only - p$Baseline, d_dist = p$Dist_only - p$Baseline,

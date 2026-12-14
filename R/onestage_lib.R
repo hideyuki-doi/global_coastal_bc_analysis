@@ -3,11 +3,14 @@
 # (sourced by R/08_onestage_glm.R, R/10_onestage_scenarios.R and
 #  R/12_onestage_species.R)
 #
-# Logistic regression, presences against the whole coastal background:
+# One model per ecosystem, presences against the whole coastal background:
 #     SST (linear + quadratic: the thermal niche is unimodal),
 #     salinity, σk (log Kd490 not explained by salinity and SST), log10 distance,
 #     log10 discharge of the nearest river mouth (added 2026-12-08, user decision).
 # Predictors are standardised on the coastal background (mean 0, SD 1).
+# Estimator: MaxEnt (maxnet) with exactly these features since 2026-12-14
+# (user decision: back to MaxEnt, as the manuscript); the 2026-12-08–11
+# logistic runs (arm::bayesglm) are BC_FIT=bayes, outputs in output_bgseeds/.
 # =============================================================================
 ECO  <- c("Seagrass", "Mangrove", "Kelp")
 VARS <- c("SST", "Salinity", "sigk", "log_dist", "log_discharge")
@@ -36,21 +39,94 @@ prep <- function(d) {
        seed = as.integer(sub(".*_s", "", basename(d))))
 }
 
-# Estimator. Background down-weighted to the presence total, so presences and
-# background carry equal weight whatever the ratio. Default (since 2026-12-08):
-# weakly informative Cauchy(0, 2.5) priors (arm::bayesglm; Gelman et al. 2008,
-# Ann. Appl. Stat. 2:1360). Species with 30–100 records and a narrow range
-# otherwise separate (salinity odds ratios in the thousands); for the
-# ecosystems the prior changes the effects of interest by ≤ 0.03.
-# BC_FIT=glm gives the plain maximum-likelihood fit of the 2026-12-07 runs.
-FIT_METHOD <- Sys.getenv("BC_FIT", "bayes")
+# Estimator. BC_FIT = "maxent" (default since 2026-12-14), "bayes" or "glm".
+#
+# maxent: maxnet (Phillips et al. 2017, Ecography 40:887) with the features
+# fixed to the model formula — SST linear + quadratic, the other four linear —
+# instead of the automatic linear/quadratic/product/hinge set, so each variable
+# keeps one coefficient: the change in log relative occurrence rate (MaxEnt raw
+# output) per coastal SD, the analogue of a log odds ratio. regmult 2, as the
+# manuscript's MaxEnt models; presences added to the background (maxnet
+# default; done here with a fast row-key match, same result). Prediction is the
+# cloglog output with clamping to the training range (maxnet defaults).
+# "Deviance" for the importance split: −2 × the summed log density of the
+# presences (normalised over the background), against the uniform model,
+# 2 n log(N_background); so D² = training gain / log N (the MaxEnt gain, scaled).
+#
+# bayes / glm (2026-12-08–11 runs): weighted logistic regression, background
+# down-weighted to the presence total; Cauchy(0, 2.5) priors for "bayes"
+# (arm::bayesglm; Gelman et al. 2008), plain maximum likelihood for "glm".
+FIT_METHOD <- Sys.getenv("BC_FIT", "maxent")
+MX_REGMULT <- as.numeric(Sys.getenv("BC_REGMULT", "2"))
+# BC_ADDSAMPLES=0: presences not added to the background (check only; with
+# ~1,200 background points the added presences are a third of it, which
+# pulls the coefficients toward zero)
+MX_ADDSAMPLES <- Sys.getenv("BC_ADDSAMPLES", "1") != "0"
 fit <- function(df, form) {
+  if (FIT_METHOD == "maxent") return(fit_maxent(df, form))
   df$w_ <- ifelse(df$presence == 1, 1, sum(df$presence == 1) / sum(df$presence == 0))
   if (FIT_METHOD == "glm")
     suppressWarnings(glm(form, data = df, family = binomial, weights = w_))
   else
     suppressWarnings(arm::bayesglm(form, data = df, family = binomial, weights = w_,
                                    prior.scale = 2.5, prior.df = 1))
+}
+fit_maxent <- function(df, form) {
+  tl   <- attr(terms(form), "term.labels")
+  vars <- all.vars(form)[-1]
+  # the predictor columns maxnet would be given: the five model variables plus
+  # any extra one in this formula (the same for every subset of a dataset, so
+  # the background and the null model are the same across subsets)
+  idc <- unique(c(intersect(paste0("z_", VARS), names(df)), vars))
+  p   <- df$presence; dat <- df[, idc, drop = FALSE]
+  key <- do.call(paste, c(unname(as.list(dat)), sep = "\r"))
+  add <- p == 1 & !(key %in% key[p == 0])
+  if (!MX_ADDSAMPLES) add[] <- FALSE
+  dat <- rbind(dat, dat[add, , drop = FALSE]); p <- c(p, rep(0L, sum(add)))
+  n_p <- sum(p == 1); n_b <- sum(p == 0)
+  out <- list(null = TRUE, n_p = n_p, n_b = n_b, dev = 2 * n_p * log(n_b), converged = TRUE, cols = character(0))
+  if (length(tl) == 0) return(structure(out, class = "bcmx"))
+  f <- as.formula(paste("~", paste(tl, collapse = " + "), "- 1"))
+  out$cols <- colnames(model.matrix(f, dat[1:2, , drop = FALSE]))
+  # glmnet needs two or more columns: a one-feature model gets an all-zero
+  # column (no penalty, coefficient stays 0, the penalty of the real feature
+  # is unchanged after glmnet's rescaling of the penalty factors)
+  if (length(out$cols) == 1) f <- update(f, paste("~ . + I(0 *", vars[1], ")"))
+  m <- tryCatch(maxnet::maxnet(p, dat, f = f, regmult = MX_REGMULT, addsamplestobackground = FALSE),
+                error = function(e) NULL)
+  if (!is.null(m)) m$betas <- m$betas[names(m$betas) %in% out$cols]
+  if (is.null(m)) { out$null <- FALSE; out$converged <- FALSE; out$dev <- NA_real_; return(structure(out, class = "bcmx")) }
+  lp <- as.numeric(maxnet:::predict.maxnet(m, dat[p == 1, , drop = FALSE], type = "link", clamp = FALSE))
+  m$null <- FALSE; m$n_p <- n_p; m$n_b <- n_b; m$dev <- -2 * sum(lp); m$converged <- TRUE; m$cols <- out$cols
+  class(m) <- c("bcmx", class(m))
+  m
+}
+coef.bcmx <- function(object, ...) {
+  b <- setNames(rep(if (isTRUE(object$converged)) 0 else NA_real_, length(object$cols)), object$cols)
+  if (!is.null(object$betas)) b[names(object$betas)] <- object$betas
+  # intercept = alpha + entropy, so that 1 − exp(−exp(x'b)) is the cloglog output
+  c(`(Intercept)` = if (is.null(object$alpha)) NA_real_ else object$alpha + object$entropy, b)
+}
+deviance.bcmx <- function(object, ...) object$dev
+predict.bcmx <- function(object, newdata, type = "response", ...) {
+  if (is.null(object$betas)) return(rep(NA_real_, nrow(newdata)))
+  as.numeric(maxnet:::predict.maxnet(object, newdata, type = "cloglog"))
+}
+# inverse link for a design matrix × coefficients
+inv_link <- if (FIT_METHOD == "maxent") function(eta) 1 - exp(-exp(eta)) else plogis
+# linear predictor of a design matrix (columns named as TERMS, maybe more);
+# for MaxEnt with maxnet's clamping: each variable to its range in the
+# training data dd, then SST² to its training range
+eta_of <- function(x, cf, dd = NULL) {
+  if (FIT_METHOD == "maxent" && !is.null(dd)) {
+    for (v in setdiff(colnames(x), c("(Intercept)", "I(z_SST^2)"))) {
+      r <- range(dd[[v]]); x[, v] <- pmin(pmax(x[, v], r[1]), r[2])
+    }
+    if ("I(z_SST^2)" %in% colnames(x)) {
+      r <- range(dd$z_SST^2); x[, "I(z_SST^2)"] <- pmin(pmax(x[, "z_SST"]^2, r[1]), r[2])
+    }
+  }
+  as.numeric(x %*% cf[colnames(x)])
 }
 
 # species = NULL: the whole ecosystem; otherwise only that species' presences,
@@ -117,7 +193,9 @@ design <- function(g, P) {
   g$log_discharge <- log10(pmax(g$discharge_cms, 0) + 1)     # as blue_carbon_full.R
   g$sigk          <- log(pmax(g$Kd490, 1e-6)) - as.numeric(predict(P$sigk_model, newdata = g))
   g <- P$z(g)
-  cbind(1, g$z_SST, g$z_SST^2, g$z_Salinity, g$z_sigk, g$z_log_dist, g$z_log_discharge)
+  x <- cbind(1, g$z_SST, g$z_SST^2, g$z_Salinity, g$z_sigk, g$z_log_dist, g$z_log_discharge)
+  colnames(x) <- TERMS
+  x
 }
 scen_designs <- function(g, P) {
   X <- lapply(seq_len(nrow(SCEN)), function(i) design(scen_grid(g, SCEN[i, ]), P))

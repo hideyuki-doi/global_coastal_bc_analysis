@@ -50,7 +50,7 @@ for (d in runs) {
       coefs[[length(coefs) + 1]] <- data.frame(seed = P$seed, boot = b, Type = tp, species = spp, n = sp$n[i],
         term = unname(TERM_LAB[names(cf)[-1]]), estimate = unname(cf[-1]), T_opt = topt,
         converged = m$converged, max_abs = max(abs(cf[-1])))
-      p <- lapply(X, function(x) plogis(as.numeric(x %*% cf)))
+      p <- lapply(X, function(x) inv_link(eta_of(x, cf, dd)))
       scen[[length(scen) + 1]] <- data.frame(seed = P$seed, boot = b, Type = tp, species = spp,
         scenario = SCEN$name, mean_suit = sapply(p, mean))
       if (b == 0) {
