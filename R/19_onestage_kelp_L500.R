@@ -6,9 +6,10 @@
 # of the grid (L = 500 km; 200 km is within 3 deviance units), so the L = 150 km
 # check in R/18 is no longer "kelp's best L". This adds L = 500 km with the same
 # draws, bootstraps and RNG stream as R/10/R/18 (the L = 150 km numbers
-# reproduce R/18 exactly), plus a check that the sand/mud coasts flagged in the
-# logistic version (Río de la Plata / Buenos Aires, Jiangsu) are no longer in
-# the kelp top 1%.
+# reproduce R/18 exactly), plus where the sand/mud coasts without kelp records
+# (Río de la Plata, southern Buenos Aires, Jiangsu) rank in kelp suitability.
+# They left the top 1% but stay in the top 10-20% (median percentile 83-89):
+# the substrate caveat stands.
 #
 # Usage: Rscript R/19_onestage_kelp_L500.R [draw_root=output_maxent]
 suppressPackageStartupMessages(library(dplyr))
@@ -45,11 +46,13 @@ cat("kelp, % change in mean coastal suitability, median [95%]:\n")
 print(as.data.frame(o |> group_by(L) |> summarise(
   s50 = sprintf("%.1f [%.1f, %.1f]", median(s50[boot == 0]), quantile(s50, .025), quantile(s50, .975)),
   s70 = sprintf("%.1f [%.1f, %.1f]", median(s70[boot == 0]), quantile(s70, .025), quantile(s70, .975)))))
-m <- readRDS(file.path(root, "onestage_maps.rds")) |> filter(Type == "Kelp")
-top <- m |> filter(base >= quantile(base, .99))
-cat("\nkelp top 1% of coastal cells:", nrow(top), "\n")
-reg <- list(`Rio de la Plata / Buenos Aires` = c(-60, -54, -37, -33), Jiangsu = c(119, 122.5, 31.5, 35))
+m <- readRDS(file.path(root, "onestage_maps.rds")) |> filter(Type == "Kelp") |>
+  mutate(pct = 100 * rank(base) / n())
+cat("\nkelp suitability on sand/mud coasts without kelp records (percentile among coastal cells):\n")
+reg <- list(`Rio de la Plata` = c(-59, -55, -36.5, -34), `southern Buenos Aires` = c(-62, -56, -41.5, -36.5),
+            Jiangsu = c(119, 122.5, 31.5, 35))
 for (r in names(reg)) {
-  b <- reg[[r]]; inb <- function(x) x$lon >= b[1] & x$lon <= b[2] & x$lat >= b[3] & x$lat <= b[4]
-  cat(sprintf("  %s: %d of %d cells in the top 1%%\n", r, sum(inb(top)), sum(inb(m))))
+  b <- reg[[r]]; d <- m |> filter(lon >= b[1], lon <= b[2], lat >= b[3], lat <= b[4])
+  cat(sprintf("  %s: %d cells, median percentile %.0f, in top 10%% %d, in top 1%% %d\n",
+              r, nrow(d), median(d$pct), sum(d$pct >= 90), sum(d$pct >= 99)))
 }

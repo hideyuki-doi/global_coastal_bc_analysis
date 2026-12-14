@@ -94,4 +94,12 @@ m1 <- map_base(maps, "base") +
                        labels = scales::label_percent())
 ggsave(file.path(out, "onestage_map.png"), m1, width = 130, height = 128, units = "mm", dpi = 250, bg = "white")
 if (EN) ggsave(file.path(out, "onestage_map.pdf"), m1, width = 130, height = 128, units = "mm", device = cairo_pdf)
+# compact 2 x 2 version for the short report (legend in the empty fourth slot)
+if (!EN) {
+  m2 <- m1 + facet_wrap(~Type, ncol = 2) +
+    theme(legend.position = "inside", legend.position.inside = c(0.75, 0.25),
+          legend.direction = "horizontal", legend.key.width = unit(10, "mm"),
+          legend.title.position = "top", strip.text = element_text(size = 9))
+  ggsave(file.path(out, "onestage_map_small.png"), m2, width = 160, height = 82, units = "mm", dpi = 250, bg = "white")
+}
 message("figures → ", out)

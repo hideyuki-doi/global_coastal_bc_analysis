@@ -101,6 +101,7 @@ maxnet 0.1.4, xgboost 3.4.2.1, ranger 0.18.0; EOT20 tides present).
 | 2026-12-14 | importance figure axes relabelled "重要度（%）" (user: the old axis text was hard to read); panel titles say what sums to 100% | done | R/17; part 2 artifact FjrkD4yk… v2 |
 | 2026-12-14 | reply part 3 = flow-regulation scenarios (MaxEnt), two pages; R/11 writes a compact figure | done | §3s; `doc/report_part3_scenarios_20261214.{html,docx}`, artifact VVdJx1EL7j1UXJahJnT8aV |
 | 2026-12-14 | kelp L = 500 km scenarios + kelp top-1% check (R/19); report v4 rewritten with the MaxEnt numbers | done | §3s; artifact 35BWsS5JSBtYhBrmpnnjCi v5 |
+| 2026-12-14 | report v4 cut to four sections at the user's request (importance, direction, map, projection; ~3.5 pages), following the user's own cuts in the docx (no comments came through in the file); compact 2×2 map from R/11 | done | artifact 35BWsS5JSBtYhBrmpnnjCi v6; long version in commit 3ce5b1b |
 
 Environment notes: conda-forge GDAL needs `libgdal-hdf5 libgdal-netcdf` or terra
 cannot open the EOT20 `.nc` files (run halts at the tidal step). Running three
@@ -862,8 +863,10 @@ is best for kelp at the edge of the grid (2–500 km; deviance above the best:
 draw), so L = 150 km is no longer "kelp's best L". R/19 adds L = 500 km with
 the R/10/R/18 RNG stream (its L = 150 km numbers reproduce R/18): kelp 50%
 −7.0 [−11.8, −1.8], 70% −9.1 [−16.9, −0.8] (150 km: −5.5 / −7.2). The
-sand/mud coasts that the logistic map put in the kelp top 1% are gone: Río de
-la Plata / Buenos Aires 0 of 42 cells, Jiangsu 1 of 36 (138 top-1% cells).
+sand/mud coasts without kelp records left the kelp top 1% but NOT the top
+10–20%: median percentile Río de la Plata 83, southern Buenos Aires 89,
+Jiangsu 86 (first pass checked only the top 1% in a narrow box and wrongly
+called them "gone" in report v4 v5; corrected in the short report).
 Species: discharge negative in 14/19, shrunk to 0 in 4, positive in 1
 (*A. germinans*, n.s.); *E. cava* distance 0.59.
 
