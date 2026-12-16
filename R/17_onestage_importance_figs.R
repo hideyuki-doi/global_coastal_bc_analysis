@@ -73,6 +73,13 @@ p  <- (pa | pb) + plot_layout(guides = "collect") & theme(legend.position = "bot
 save2(p, "onestage_importance", 185, 85)
 # compact copy for the two-page reply (doc/report_part2_*): same plot, text larger relative to the panels
 if (!F$EN) save2(p & theme(legend.box.margin = margin(-6, 0, 0, 0)), "onestage_importance_small", 160, 70)
+# user 2026-12-16: in the short report (doc/report_onestage_*) the directions have their own
+# figure, so its importance figure carries no +/−/0 marks
+if (!F$EN) {
+  pb0 <- dot(band(dplyr::filter(eco, var != "SST"), "lshare"), L$xb, L$tb, c(0, 105))
+  p0  <- (pa | pb0) + plot_layout(guides = "collect") & theme(legend.position = "bottom")
+  save2(p0 & theme(legend.box.margin = margin(-6, 0, 0, 0)), "onestage_importance_nosign_small", 160, 70)
+}
 
 # ── species: local split, stacked ────────────────────────────────────────────
 auc <- read.csv(file.path(root, "onestage_sp_auc.csv")) |> dplyr::group_by(Type, species) |>

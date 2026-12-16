@@ -102,6 +102,7 @@ maxnet 0.1.4, xgboost 3.4.2.1, ranger 0.18.0; EOT20 tides present).
 | 2026-12-14 | reply part 3 = flow-regulation scenarios (MaxEnt), two pages; R/11 writes a compact figure | done | §3s; `doc/report_part3_scenarios_20261214.{html,docx}`, artifact VVdJx1EL7j1UXJahJnT8aV |
 | 2026-12-14 | kelp L = 500 km scenarios + kelp top-1% check (R/19); report v4 rewritten with the MaxEnt numbers | done | §3s; artifact 35BWsS5JSBtYhBrmpnnjCi v5 |
 | 2026-12-14 | report v4 cut to four sections at the user's request (importance, direction, map, projection; ~3.5 pages), following the user's own cuts in the docx (no comments came through in the file); compact 2×2 map from R/11 | done | artifact 35BWsS5JSBtYhBrmpnnjCi v6; long version in commit 3ce5b1b |
+| 2026-12-16 | short report: Fig 1 without the +/−/0 direction marks (user: the directions are in Fig 2); new `onestage_importance_nosign_small.png`; part 2 keeps the marked figure | done | R/17; report_onestage_20261208 artifact 35BWsS5… v7 |
 
 Environment notes: conda-forge GDAL needs `libgdal-hdf5 libgdal-netcdf` or terra
 cannot open the EOT20 `.nc` files (run halts at the tidal step). Running three
