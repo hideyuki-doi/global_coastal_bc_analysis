@@ -1,41 +1,37 @@
 <title>1段階モデル再解析への回答</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE work: a reply to a co-author, read once carefully and kept for the revision
    IDEA a short memo (user 2026-12-14: importance, direction, map, projection; nothing else)
    PICTURE figure 1, the importance of each variable per ecosystem, directly under the conclusion
-   COLOUR white ground, near-black ink, one deep teal for headings and marks of significance
-   TYPE Noto Sans JP 700 for headings, 400 for text
-   LAYOUT one reading column up to 860px; figures full column width; tables scroll on phones */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111517);--ink:light-dark(#16191d,#e6e9ea);--muted:light-dark(#545b61,#a5adb2);--teal:light-dark(#0b5d63,#6fc3c9);--rule:light-dark(#d9dee1,#2c3337);--soft:light-dark(#eef5f5,#18272a)}
+   COLOUR user 2026-12-16: no coloured text — black ink on white (inverted in dark mode); emphasis by bold only
+   TYPE user 2026-12-16: Hiragino Kaku Gothic (Noto Sans JP where Hiragino is missing), 12 pt for everything
+   LAYOUT one reading column up to 860px; figures full column width */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111111);--ink:light-dark(#000000,#eeeeee);--rule:light-dark(#000000,#eeeeee)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.75 "Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif;overflow-x:clip;margin:0}
+html{font-size:12pt}
+body{background:var(--bg);color:var(--ink);font:400 1rem/1.75 "Hiragino Sans","ヒラギノ角ゴシック","Hiragino Kaku Gothic ProN","ヒラギノ角ゴ ProN W3","Noto Sans JP",sans-serif;overflow-x:clip;margin:0}
 main{max-width:860px;margin:0 auto;padding-block:clamp(28px,5vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
-h1{font-size:clamp(28px,4.2vw,38px);line-height:1.25;letter-spacing:-.01em;margin:0 0 6px}
-h2{font-size:24px;line-height:1.35;color:var(--teal);margin:56px 0 12px;padding-top:16px;border-top:1px solid var(--rule)}
-h3{font-size:18px;line-height:1.45;margin:32px 0 8px}
-h4{font-size:16px;margin:22px 0 4px}
+h1,h2,h3,h4,p,li,th,td,p.cap{font-size:1rem;color:var(--ink)}
+h1,h2,h3,h4,strong,th{font-weight:700}
+h1{line-height:1.6;margin:0 0 12px}
+h2{line-height:1.6;margin:32px 0 8px}
+h3,h4{margin:20px 0 4px}
 p{margin:10px 0}
-.date{color:var(--muted);margin:0 0 20px}
-.lead{background:var(--soft);border-radius:6px;padding:16px 20px;margin:20px 0}
+.lead{margin:16px 0}
 .lead p{margin:6px 0}
-img.fig{display:block;width:100%;height:auto;background:#fff;border-radius:4px;margin:18px 0 6px}
-p.cap{font-size:14px;color:var(--muted);margin:4px 0 22px}
+img.fig{display:block;width:100%;height:auto;background:#fff;margin:18px 0 6px}
+p.cap{margin:4px 0 20px}
 .scroll{overflow-x:auto;margin:14px 0}
-table{border-collapse:collapse;width:100%;font-size:15px}
-th,td{border-bottom:1px solid var(--rule);padding:8px 10px;text-align:left;vertical-align:top}
-th{font-weight:700;border-bottom:2px solid var(--ink)}
+table{border-collapse:collapse;width:100%}
+th,td{border-bottom:1px solid var(--rule);padding:6px 8px;text-align:left;vertical-align:top}
 td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
-strong{font-weight:700}
-td strong{color:var(--teal)}
 ul{padding-left:1.3em}
 li{margin:6px 0}
-.q{color:var(--muted);font-size:15px;margin:2px 0 4px}
-@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}}
 </style>
 
 
