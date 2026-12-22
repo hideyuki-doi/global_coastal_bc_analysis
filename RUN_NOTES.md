@@ -44,8 +44,9 @@ Rscript R/15_onestage_rf.R output_maxent           # random forest check
 BC_CORES=8 Rscript R/16_onestage_importance.R output_maxent    # importance (Shapley split of the gain), ~9 min on 8 cores
 BC_CORES=8 Rscript R/18_onestage_sensitivity.R output_maxent   # review checks (city, 10° blocks, weights, L, mouth), ~5 min; needs PROJ_DATA
 Rscript R/19_onestage_kelp_L500.R output_maxent      # kelp scenarios at L = 500 km (its best) + kelp top-1% coasts, ~2 min
+BC_CORES=8 Rscript R/20_onestage_three_vars.R output_maxent   # salinity / distance / discharge: correlations, VIF, drop-one, catchment area, ~3 min
 for L in "output_onestage en" "doc/reply_figs ja"; do
-  for f in 09_onestage_figs 11_onestage_scenario_figs 13_onestage_species_figs 17_onestage_importance_figs; do
+  for f in 09_onestage_figs 11_onestage_scenario_figs 13_onestage_species_figs 17_onestage_importance_figs 21_onestage_three_vars_figs; do
     Rscript R/$f.R output_maxent $L; done; done
 ```
 
@@ -104,6 +105,7 @@ maxnet 0.1.4, xgboost 3.4.2.1, ranger 0.18.0; EOT20 tides present).
 | 2026-12-14 | report v4 cut to four sections at the user's request (importance, direction, map, projection; ~3.5 pages), following the user's own cuts in the docx (no comments came through in the file); compact 2×2 map from R/11 | done | artifact 35BWsS5JSBtYhBrmpnnjCi v6; long version in commit 3ce5b1b |
 | 2026-12-16 | short report: Fig 1 without the +/−/0 direction marks (user: the directions are in Fig 2); new `onestage_importance_nosign_small.png`; part 2 keeps the marked figure | done | R/17; report_onestage_20261208 artifact 35BWsS5… v7 |
 | 2026-12-16 | report style (user): Hiragino Kaku Gothic, 12 pt for everything, black text, emphasis by bold only. Word: pandoc `--reference-doc=doc/reference_ja_hiragino12.docx` (reference_ja.docx with every rFonts = "ヒラギノ角ゴシック W3", every sz = 24, colours and italics removed, headings bold, East Asian language ja-JP); page CSS the same. Figure text unchanged | done | report_onestage_20261208 artifact 35BWsS5… v8 |
+| 2026-12-22 | short report OK'd; co-author asks to defend salinity + distance + discharge in one model and doubts the discharge estimate → `R/20` (correlations, VIF, drop-one, catchment area instead of discharge), figure `R/21`; reply part 4 (2 pages); table shading/borders in reference_ja_hiragino12.docx made black and white | done | §3t; artifact 8f1puseHswhmCpsVunBGFo |
 
 Environment notes: conda-forge GDAL needs `libgdal-hdf5 libgdal-netcdf` or terra
 cannot open the EOT20 `.nc` files (run halts at the tidal step). Running three
@@ -880,6 +882,40 @@ closer to 1 and smaller scenario declines because presences join the
 background — without that, distance coefficients are 2–4× larger, logistic
 size). The logistic v4 HTML is kept only in the session scratchpad and git
 history.
+
+---
+
+### 3t. Salinity, distance and discharge in one model (new, 2026-12-22, `R/20`)
+
+Co-author (after the short report got the OK): defend having salinity,
+distance and discharge together; is discharge estimable at all (storage,
+evaporation, withdrawals)? `R/20` reuses R/14's data and RNG stream (main /
+no_dist / no_Q reproduce R/14: 10,080 coefficients, max |diff| 5e-15).
+
+**Correlations** (background, median of ten draws; distance and discharge
+log): S–D 0.12, S–Q −0.02, D–Q −0.06; σk–D −0.46; S–SST 0.46; Q–catchment
+area 0.76. All coastal cells (≤ 275 km, draw 42): S–D 0.02, S–Q −0.04, D–Q
+−0.06, σk–D −0.40. VIF 1.03–1.35. Distance profile (median by band 0–10 …
+100–275 km): salinity 32.4 → 31.9 PSU (flat), discharge of the nearest mouth
+25 → 19 m³/s (flat), σk +0.25 → −0.31 (falls): the river signal is in σk.
+
+**Drop-one** (× per SD, sg / mg / kp; * = 95% excludes 1). Main: D
+0.76*/0.80*/0.71*, S 1.01/1.00/1.29*, σk 1.04/1.13*/1.00, Q 0.91*/0.98/0.88*.
+No S: others within 0.02. No Q: within 0.01. No D: σk 1.16*/1.26*/1.16*, S
+and Q unchanged. Catchment area for Q: D, S, σk unchanged; area 0.99 / 1.03 /
+0.78* (kelp only). Loss of the gain beyond SST: no D 70 / 42 / 60%, no Q 7 / 1
+/ 8%, no S 0 / 0 / 19%; area instead of Q: 6 / 0 / −16% (kelp fits better
+with area).
+
+**Discharge data** (HydroRIVERS TechDoc v1.0 §2.2; HydroATLAS TechDoc v1.0
+table: "Natural Discharge", WaterGAP v2.2): long-term 1971–2000 mean,
+downscaled from 0.5°; GRDC validation at 3,003 gauges R² 0.99, sMAPE 35%
+(13% for ≥ 100 m³/s); larger errors in snow/glacier, wetland and arid
+regions. 1 SD of log Q ≈ ×3.3. Main scenarios hold Q fixed.
+
+Reply part 4: `doc/report_part4_threevars_20261222.{html,docx}`, artifact
+https://claude.ai/artifact/8f1puseHswhmCpsVunBGFo. The page file is now a
+full HTML document (publish_files); the docx build takes `<main>` only.
 
 ---
 

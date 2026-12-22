@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>回答その4 塩分・距離・流量</title>
+<meta name="claude:search" content="A two-page reply memo in Japanese to a co-author on a global coastal blue-carbon species distribution model. It shows that salinity, distance to the river mouth and river discharge are nearly uncorrelated, that dropping one leaves the other effects unchanged, and how the discharge estimate was checked. Black text on white with one three-panel figure and two tables.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a reply to a co-author, read once carefully and kept for the revision
+   IDEA installment 4 (co-author 2026-12-22): salinity, distance and discharge can share one model
+   PICTURE the distance profile of salinity, discharge and σk, under the conclusion
+   COLOUR no coloured text — black ink on white (inverted in dark mode); emphasis by bold only (user 2026-12-16)
+   TYPE Hiragino Kaku Gothic (Noto Sans JP where Hiragino is missing), 12 pt for everything (user 2026-12-16)
+   LAYOUT one reading column up to 860px; figures full column width; tables scroll on phones */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111111);--ink:light-dark(#000000,#eeeeee);--rule:light-dark(#000000,#eeeeee)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{font-size:12pt}
+body{background:var(--bg);color:var(--ink);font:400 1rem/1.75 "Hiragino Sans","ヒラギノ角ゴシック","Hiragino Kaku Gothic ProN","ヒラギノ角ゴ ProN W3","Noto Sans JP",sans-serif;overflow-x:clip;margin:0}
+main{max-width:860px;margin:0 auto;padding-block:clamp(28px,5vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+h1,h2,h3,h4,p,li,th,td,p.cap{font-size:1rem;color:var(--ink)}
+h1,h2,h3,h4,strong,th{font-weight:700}
+h1{line-height:1.6;margin:0 0 12px}
+h2{line-height:1.6;margin:32px 0 8px}
+p{margin:10px 0}
+.lead{margin:16px 0}
+.lead p{margin:6px 0}
+img.fig{display:block;width:100%;height:auto;background:#fff;margin:18px 0 6px}
+p.cap{margin:4px 0 20px}
+.scroll{overflow-x:auto;margin:14px 0}
+table{border-collapse:collapse;width:100%}
+th,td{border-bottom:1px solid var(--rule);padding:6px 8px;text-align:left;vertical-align:top}
+td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
+ul{padding-left:1.3em}
+li{margin:6px 0}
+</style>
+</head>
+<body>
+<main>
+<h1>回答その4：塩分・河口からの距離・河川流量を同じモデルに入れてよいか</h1>
+
+<div class="lead">
+<p><strong>結論：</strong>塩分・河口からの距離・河川流量の3つは、データの上では互いにほとんど関係がなく（相関 −0.06〜0.12）、1つを抜いても残りの効果はほぼ変わりません。3つは別々の情報を持っているので、同じモデルに入れても効果を取り合いません。全球の塩分データでは河口から広がる淡水が見えず、川の影響は濁りの残差 σk に出ています。流量は推定値で誤差がありますが、流域面積に置き換えても結論は変わりません。</p>
+</div>
+
+<h2>1　3つの変数の関係</h2>
+<img class="fig" data-docx-width="14cm" src="reply_figs/onestage_three_vars_small.png" alt="河口からの距離と塩分・流量・σk">
+<p class="cap">図1　河口からの距離と、塩分・最寄りの河口の流量・σk（河口から275 km 以内の沿岸の全格子、13,707格子）。点は中央値、線は四分位範囲。相関は対数の距離との相関。</p>
+
+<div class="scroll"><table>
+<tr><th></th><th>水温</th><th>塩分</th><th>σk</th><th>距離</th><th>流量</th></tr>
+<tr><td>塩分</td><td class="n">0.46</td><td></td><td></td><td></td><td></td></tr>
+<tr><td>σk</td><td class="n">0.01</td><td class="n">0.03</td><td></td><td></td><td></td></tr>
+<tr><td>距離</td><td class="n">−0.11</td><td class="n"><strong>0.12</strong></td><td class="n">−0.46</td><td></td><td></td></tr>
+<tr><td>流量</td><td class="n">0.10</td><td class="n"><strong>−0.02</strong></td><td class="n">0.09</td><td class="n"><strong>−0.06</strong></td><td></td></tr>
+<tr><td>VIF</td><td class="n">1.35</td><td class="n">1.34</td><td class="n">1.30</td><td class="n">1.35</td><td class="n">1.03</td></tr>
+</table></div>
+<p class="cap">表1　説明変数どうしの相関（背景点約1,200点、引き直し10回の中央値。距離と流量は対数）と VIF（5〜10を超えると問題とされる指標）。太字は3つの間の相関で、沿岸の全格子でも −0.06〜0.02 です。</p>
+<ul>
+<li><strong>塩分が河口付近で下がらない</strong>のは、全球の塩分データ（約9 km の格子の平均値）では河口の淡水の広がりが見えないためです。10月の確認では、沖合の値と比べて河口から10 km 以内で0.15 PSU（中央値）低いだけで、その差は川の大きさと距離ではほとんど説明できませんでした（R² ≈ 0.05）。</li>
+<li><strong>河口に近いほど高いのは σk だけ</strong>です（相関 −0.46）。σk は濁りのうち塩分と水温で説明できない分なので、塩分とは関係がありません。川の影響は濁りに出ています。</li>
+</ul>
+
+<h2>2　1つ抜いたときの効果</h2>
+<div class="scroll"><table>
+<colgroup><col width="20%"><col width="20%"><col width="20%"><col width="20%"><col width="20%"></colgroup>
+<tr><th>モデル</th><th>距離</th><th>塩分</th><th>σk</th><th>流量</th></tr>
+<tr><td>3つとも入れる</td><td class="n"><strong>0.76/0.80/0.71</strong></td><td class="n">1.01/1.00/<strong>1.29</strong></td><td class="n">1.04/<strong>1.13</strong>/1.00</td><td class="n"><strong>0.91</strong>/0.98/<strong>0.88</strong></td></tr>
+<tr><td>塩分を抜く</td><td class="n"><strong>0.76/0.80/0.71</strong></td><td class="n">—</td><td class="n">1.04/<strong>1.13</strong>/1.00</td><td class="n"><strong>0.91</strong>/0.98/<strong>0.86</strong></td></tr>
+<tr><td>距離を抜く</td><td class="n">—</td><td class="n">1.00/1.00/<strong>1.24</strong></td><td class="n"><strong>1.16/1.26/1.16</strong></td><td class="n"><strong>0.89</strong>/0.99/<strong>0.85</strong></td></tr>
+<tr><td>流量を抜く</td><td class="n"><strong>0.75/0.80/0.70</strong></td><td class="n">1.02/1.00/<strong>1.30</strong></td><td class="n">1.04/<strong>1.13</strong>/1.00</td><td class="n">—</td></tr>
+<tr><td>流量→流域面積</td><td class="n"><strong>0.75/0.80/0.73</strong></td><td class="n">1.02/1.00/<strong>1.26</strong></td><td class="n">1.04/<strong>1.13</strong>/1.00</td><td class="n">0.99/1.03/<strong>0.78</strong></td></tr>
+</table></div>
+<p class="cap">表2　各変数が 1 SD 増えたときの出現しやすさの倍率（海草/マングローブ/コンブ。回答その1〜3と同じ MaxEnt）。太字は95%区間（背景点の引き直し10回 ×（全データ＋1°格子のブートストラップ20回））が1をまたがないもの。最後の行の流量の欄は流域面積（HydroRIVERS の上流面積、対数）の効果。</p>
+<ul>
+<li><strong>流量や塩分を抜いても</strong>、ほかの効果は0.02以内しか変わりません。当てはまり（gain）の低下も、水温以外の部分の1〜8%（流量）、0〜19%（塩分、19%はコンブ）です。</li>
+<li><strong>距離を抜くと</strong>、当てはまりは水温以外の部分の42〜70%を失い、σk の効果が大きくなります。河口に近いほど濁っているので（表1）、距離の役割の一部を σk が代わりに担うためです。塩分と流量の効果はほとんど変わりません。</li>
+</ul>
+
+<h2>3　流量の推定について</h2>
+<ul>
+<li><strong>データと誤差：</strong>HydroRIVERS の流量（最寄りの河口の値）で、全球の水収支モデル WaterGAP（v2.2）による1971〜2000年平均の「自然流量」です。ダムでの貯留や取水（灌漑などで使われて蒸発する分も含む）は入っていないと考えられます。観測（世界3,003地点）との差は平均35%（100 m³/s 以上の川では13%）で、乾燥地や雪氷の多い地域では大きくなります。</li>
+<li><strong>使い方：</strong>流量は川の大きさの目安として対数で使っており、1 SD は流量の約3.3倍です。35%の誤差は、これよりかなり小さい差です。</li>
+<li><strong>流域面積に置き換えても</strong>（表2の最後の行）、距離・塩分・σk の効果は変わりません。川が大きいほど少ないという向きは、コンブでははっきりしますが、海草とマングローブでははっきりしません。</li>
+<li><strong>シナリオへの影響：</strong>流量規制シナリオの主な計算では流量の値を固定しているので（回答その3）、推定誤差はシナリオの結果にほとんど影響しません。</li>
+</ul>
+
+</main>
+</body>
+</html>
