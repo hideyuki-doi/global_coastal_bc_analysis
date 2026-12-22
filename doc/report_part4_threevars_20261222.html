@@ -51,14 +51,15 @@ li{margin:6px 0}
 <p class="cap">図1　河口からの距離と、塩分・流量・σk（沿岸の全13,707格子）。点は中央値、線は四分位範囲。相関は対数の距離との相関。</p>
 
 <div class="scroll"><table>
-<tr><th></th><th>水温</th><th>塩分</th><th>σk</th><th>距離</th><th>流量</th></tr>
-<tr><td>塩分</td><td class="n">0.46</td><td></td><td></td><td></td><td></td></tr>
-<tr><td>σk</td><td class="n">0.01</td><td class="n">0.03</td><td></td><td></td><td></td></tr>
-<tr><td>距離</td><td class="n">−0.11</td><td class="n"><strong>0.12</strong></td><td class="n">−0.46</td><td></td><td></td></tr>
-<tr><td>流量</td><td class="n">0.10</td><td class="n"><strong>−0.02</strong></td><td class="n">0.09</td><td class="n"><strong>−0.06</strong></td><td></td></tr>
-<tr><td>VIF</td><td class="n">1.35</td><td class="n">1.34</td><td class="n">1.30</td><td class="n">1.35</td><td class="n">1.03</td></tr>
+<colgroup><col width="36%"><col width="14%"><col width="50%"></colgroup>
+<tr><th>変数の組み合わせ</th><th>相関</th><th>読み方</th></tr>
+<tr><td><strong>塩分と距離</strong></td><td class="n"><strong>0.12</strong></td><td>ほとんど関係なし</td></tr>
+<tr><td><strong>塩分と流量</strong></td><td class="n"><strong>−0.02</strong></td><td>関係なし</td></tr>
+<tr><td><strong>距離と流量</strong></td><td class="n"><strong>−0.06</strong></td><td>関係なし</td></tr>
+<tr><td>距離と濁りの残差 σk</td><td class="n">−0.46</td><td>中くらい：河口に近いほど濁っている</td></tr>
+<tr><td>塩分と水温</td><td class="n">0.46</td><td>中くらい：暖かい海ほど塩分が高い</td></tr>
 </table></div>
-<p class="cap">表1　説明変数どうしの相関（背景点約1,200点、引き直し10回の中央値。距離と流量は対数）と VIF（5〜10を超えると問題とされる指標）。太字は3つの間の相関で、沿岸の全格子でも −0.06〜0.02 です。</p>
+<p class="cap">表1　説明変数どうしの相関（−1〜1で、0に近いほど関係が弱い）。太字が今回の3つの変数。ほかの組み合わせはすべて ±0.11以内です。変数の重なりを表す VIF も1.4以下で、問題とされる5〜10よりずっと小さい値です。背景点約1,200点、引き直し10回の中央値。距離と流量は対数。</p>
 <ul>
 <li><strong>塩分が河口付近で下がらない</strong>のは、全球の塩分データ（約9 km の格子）では河口の淡水の広がりが見えないためです。10月の確認でも、河口から10 km 以内の塩分は沖合より0.15 PSU（中央値）低いだけでした。</li>
 <li><strong>河口に近いほど高いのは σk だけ</strong>です（相関 −0.46）。川の影響は、塩分ではなく濁りに出ています。</li>
