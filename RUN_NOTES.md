@@ -110,6 +110,7 @@ maxnet 0.1.4, xgboost 3.4.2.1, ranger 0.18.0; EOT20 tides present).
 | 2026-12-22 | user decision: discharge stays in the main model, catchment area = sensitivity analysis → `R/22` (paired effects, scenarios, importance, CV AUC); reply part 4 reworded (its first version said the swap changes no conclusion — not true for the river-size effect) | done | §3t; artifact 8f1puseH… |
 | 2026-12-22 | part 4: correlation table rewritten as one row per pair (user: hard to read); cover reply as Word (`doc/reply_mail_part4_20261222.docx`) | done | commit 74d9589 |
 | 2026-12-22 | **manuscript text for the one-stage model** (user): abstract sentences, Methods, Results, Discussion, limitations, Tables 1/S1/S2, legends, references → `doc/manuscript_text_20261222.{html,docx}` (Word reference `doc/reference_manuscript_en.docx`: Times New Roman / Hiragino, 12 pt, black). English importance figure without direction marks (`output_onestage/onestage_importance_nosign`). Every table cell checked against the CSVs. The v5 manuscript itself is not on the server or in the user's Drive, so nothing was inserted in it | done | part 4 gain-loss numbers corrected (§3t) |
+| 2026-12-22 | part 4: correlation table and distance-profile figure replaced by a **pair plot**, and a **figure for the catchment-area sensitivity** added (user) → `R/23` (ja: `doc/reply_figs`, en: `output_onestage`); still 2 pages (Word reference with 2 cm top/bottom margins, `doc/reference_ja_hiragino12_m20.docx`). Kelp river-size share with catchment area corrected 31 → 30% (30.496; had been rounded twice) in part 4, the manuscript text and §3t | done | artifact 8f1puseH… |
 
 Environment notes: conda-forge GDAL needs `libgdal-hdf5 libgdal-netcdf` or terra
 cannot open the EOT20 `.nc` files (run halts at the tidal step). Running three
@@ -919,6 +920,9 @@ downscaled from 0.5°; GRDC validation at 3,003 gauges R² 0.99, sMAPE 35%
 (13% for ≥ 100 m³/s); larger errors in snow/glacier, wetland and arid
 regions. 1 SD of log Q ≈ ×3.3. Main scenarios hold Q fixed.
 
+Rank correlations (Spearman, background, median of ten draws) say the same:
+S–D 0.07, S–Q 0.07, D–Q −0.06; σk–D −0.45; S–SST 0.52.
+
 Reply part 4: `doc/report_part4_threevars_20261222.{html,docx}`, artifact
 https://claude.ai/artifact/8f1puseHswhmCpsVunBGFo. The page file is now a
 full HTML document (publish_files); the docx build takes `<main>` only.
@@ -934,7 +938,7 @@ resamples for both models; the discharge side reproduces R/10 and R/16 (max
 |---|---|---|
 | river size, × per SD | 0.91* / 0.98 / 0.88* | 0.99 / 1.03 / 0.78* |
 | importance beyond SST, distance | 79 / 65 / 63% | 83 / 65 / 50% |
-| importance beyond SST, river size | 9 / 0.5 / 12% | 2 / 2 / 31% |
+| importance beyond SST, river size | 9 / 0.5 / 12% | 2 / 2 / 30% |
 | importance beyond SST, salinity | 0 / 1 / 21% | 0 / 1 / 17% |
 | distance first among the four | 100 / 96 / 100% of fits | 100 / 97 / 90% |
 | 50% regulation | −3.6 / −5.2 / −3.2 | −3.4 / −5.0 / −3.1 |
