@@ -108,6 +108,8 @@ maxnet 0.1.4, xgboost 3.4.2.1, ranger 0.18.0; EOT20 tides present).
 | 2026-12-16 | report style (user): Hiragino Kaku Gothic, 12 pt for everything, black text, emphasis by bold only. Word: pandoc `--reference-doc=doc/reference_ja_hiragino12.docx` (reference_ja.docx with every rFonts = "ヒラギノ角ゴシック W3", every sz = 24, colours and italics removed, headings bold, East Asian language ja-JP); page CSS the same. Figure text unchanged | done | report_onestage_20261208 artifact 35BWsS5… v8 |
 | 2026-12-22 | short report OK'd; co-author asks to defend salinity + distance + discharge in one model and doubts the discharge estimate → `R/20` (correlations, VIF, drop-one, catchment area instead of discharge), figure `R/21`; reply part 4 (2 pages); table shading/borders in reference_ja_hiragino12.docx made black and white | done | §3t; artifact 8f1puseHswhmCpsVunBGFo |
 | 2026-12-22 | user decision: discharge stays in the main model, catchment area = sensitivity analysis → `R/22` (paired effects, scenarios, importance, CV AUC); reply part 4 reworded (its first version said the swap changes no conclusion — not true for the river-size effect) | done | §3t; artifact 8f1puseH… |
+| 2026-12-22 | part 4: correlation table rewritten as one row per pair (user: hard to read); cover reply as Word (`doc/reply_mail_part4_20261222.docx`) | done | commit 74d9589 |
+| 2026-12-22 | **manuscript text for the one-stage model** (user): abstract sentences, Methods, Results, Discussion, limitations, Tables 1/S1/S2, legends, references → `doc/manuscript_text_20261222.{html,docx}` (Word reference `doc/reference_manuscript_en.docx`: Times New Roman / Hiragino, 12 pt, black). English importance figure without direction marks (`output_onestage/onestage_importance_nosign`). Every table cell checked against the CSVs. The v5 manuscript itself is not on the server or in the user's Drive, so nothing was inserted in it | done | part 4 gain-loss numbers corrected (§3t) |
 
 Environment notes: conda-forge GDAL needs `libgdal-hdf5 libgdal-netcdf` or terra
 cannot open the EOT20 `.nc` files (run halts at the tidal step). Running three
@@ -905,9 +907,11 @@ area 0.76. All coastal cells (≤ 275 km, draw 42): S–D 0.02, S–Q −0.04, D
 0.76*/0.80*/0.71*, S 1.01/1.00/1.29*, σk 1.04/1.13*/1.00, Q 0.91*/0.98/0.88*.
 No S: others within 0.02. No Q: within 0.01. No D: σk 1.16*/1.26*/1.16*, S
 and Q unchanged. Catchment area for Q: D, S, σk unchanged; area 0.99 / 1.03 /
-0.78* (kelp only). Loss of the gain beyond SST: no D 70 / 42 / 60%, no Q 7 / 1
-/ 8%, no S 0 / 0 / 19%; area instead of Q: 6 / 0 / −16% (kelp fits better
-with area).
+0.78* (kelp only). Loss of the gain beyond SST (median of the ten per-draw
+ratios): no D 66 / 45 / 60%, no Q 7 / 1 / 8%, no S 0 / 0 / 22%. (Until
+2026-12-22 evening these read no D 70 / 42 / 60, no S 0 / 0 / 19: a ratio of
+medians, unlike every other share; corrected here, in part 4 and in the
+manuscript text.) Kelp fits better with area than with Q (+14%, R/22 below).
 
 **Discharge data** (HydroRIVERS TechDoc v1.0 §2.2; HydroATLAS TechDoc v1.0
 table: "Natural Discharge", WaterGAP v2.2): long-term 1971–2000 mean,

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>原稿に反映する文章</title></head><body>
+<main>
+<h1>原稿に反映する文章（1段階 MaxEnt 版）</h1>
+<p>節ごとに、原稿の該当部分と置き換えられる英文です。節の名前と図表の番号は仮のものです。引用は（著者 年）で入れてあるので、原稿の形式に直してください。</p>
+
+<h2>Abstract（モデルと結果の文を置き換え）</h2>
+<p>We fitted one species distribution model for each of seagrasses, mangroves and kelps, with sea surface temperature, salinity, turbidity, distance to the nearest river mouth and river discharge as predictors. Temperature was the strongest predictor in all three groups. Among the other predictors, distance to the river mouth was the most important: relative occurrence fell by 20–29% for each roughly threefold increase in distance. River size mattered less. Kelps were less common near larger rivers whether size was measured as discharge or as catchment area, but in seagrasses the same pattern appeared only with discharge. When we simulated a 50% reduction in river influence, mean coastal suitability declined by 3.6% for seagrasses, 5.2% for mangroves and 3.2% for kelps.</p>
+
+<h2>Methods</h2>
+<p><strong>Kelp taxonomy and record numbers.</strong> We followed the revision of Akita et al. (2020), in which <em>Ecklonia kurome</em> and <em>E. stolonifera</em> are subspecies of <em>E. cava</em>. The GBIF taxonomic backbone does not include <em>E. cava</em>, so a search by species name misses its records. We recovered them through the names supplied by the data publishers. To prevent well-sampled species from dominating their group, we kept at most 100 records per species, spread over 1° cells. The models used 593 seagrass, 706 mangrove and 504 kelp records.</p>
+
+<p><strong>Distance to the river mouth and river size.</strong> River mouths were the outlets to the sea of all rivers in HydroRIVERS (Lehner and Grill 2013) with a long-term mean discharge of at least 10 m³ s⁻¹ (n = 6,202). We measured the straight-line distance from each point to the nearest mouth, or the shortest over-water route where land lay between them. River size was the long-term mean discharge (1971–2000) at the nearest mouth. We preferred discharge to catchment area because area gives an arid basin the same weight as a humid basin of equal size. The discharge values are not observations. They come from the global hydrological model WaterGAP 2.2 (Döll et al. 2003), downscaled to the river network, and are described as natural discharge (Linke et al. 2019). We therefore assume that they do not include reservoir storage or water withdrawals. Compared with records from 3,003 gauging stations, their symmetric mean absolute percentage error was 35%, or 13% for rivers of at least 100 m³ s⁻¹ (Lehner 2019). This error is small relative to the variation among rivers, because one standard deviation (SD) of log discharge is a 3.3-fold difference.</p>
+
+<p><strong>Turbidity.</strong> Sea surface temperature (SST), salinity and the diffuse attenuation coefficient at 490 nm (Kd490) came from Bio-ORACLE at a resolution of about 9 km (Tyberghein et al. 2012). Because Kd490 varies with salinity and temperature, we regressed ln Kd490 on both and used the residual, σk, as the turbidity predictor. Positive values of σk mean that the water is more turbid than expected from its salinity and temperature.</p>
+
+<p><strong>Species distribution model.</strong> For each group we fitted a single MaxEnt model with the R package maxnet (Phillips et al. 2017). It compared the presence records with background points drawn at random from sea areas no deeper than 100 m (1,151–1,266 points per draw). The predictors were SST (linear and quadratic terms), salinity, σk, log₁₀(distance + 1) and log₁₀(discharge + 1). All were fitted together, so each effect is estimated with the others held constant. We allowed only these terms, instead of the automatic MaxEnt features, so that each local variable has one coefficient whose sign and size can be read directly. The regularisation multiplier was 2, and presence records were added to the background, which is the maxnet default. This addition pulls the estimated effects towards 1. Without it, the distance effects reported below would be 0.53, 0.45 and 0.45, and the same effects had 95% intervals that excluded 1. Predictors were standardised to the mean and SD of the background points. We report exp(β), the factor by which relative occurrence changes per SD of the predictor. One SD is roughly a threefold change in distance. For SST we report the factor for a departure of 1 SD (about 11.6 °C) from the fitted optimum.</p>
+
+<p><strong>Variable importance.</strong> We fitted all 32 subsets of the five variables and divided the gain of the full model among them by Shapley values (Lipovetsky and Conklin 2001). The Shapley value of a variable is the gain it adds, averaged over all orders in which the variables can enter the model. We report the share of the total gain for all five variables and, for the four local variables, the share of the gain beyond a model with SST only.</p>
+
+<p><strong>Uncertainty and predictive performance.</strong> We repeated each analysis with 10 background draws. For each draw we fitted the full data and 20 bootstrap samples of 1° cells, giving 210 fits per group. Estimates are medians of the 10 full-data fits, and 95% intervals are the 2.5th to 97.5th percentiles of all 210 fits. Predictive performance is the area under the curve (AUC) from cross-validation across four blocks of longitude.</p>
+
+<p><strong>River regulation scenarios.</strong> We simulated a weakening of river influence by a fraction f of 0.3, 0.5 or 0.7. Kd490 was multiplied by 1 − f exp(−d/50) and distance by 1 + f exp(−d/50), where d is the distance to the river mouth in km. The change is therefore largest at the mouth and fades offshore. Kd490 enters the model through σk. SST, salinity and discharge were held constant, because the discharge coefficient describes differences between large and small rivers, not the effect of changing the flow of one river. We report the change in mean suitability (cloglog output) over the 13,707 coastal cells within 275 km of a river mouth.</p>
+
+<p><strong>Sensitivity analyses.</strong> Salinity, distance and discharge could carry overlapping information about rivers. We therefore calculated their correlations and variance inflation factors (VIF), and refitted the models without each of them in turn. Because discharge is itself a model estimate, we also repeated the whole analysis with catchment area in its place, using the same background draws and bootstrap samples. Finally, we added distance to the nearest city as a predictor, because records may be concentrated near towns.</p>
+
+<h2>Results</h2>
+<p><strong>Temperature and distance to the river mouth were the main predictors.</strong> SST accounted for 60%, 68% and 74% of the gain in seagrasses, mangroves and kelps, with optima of 18.5, 29.3 and 13.2 °C. Occurrence declined with distance from the river mouth in every group (Table 1, Fig. A). One SD of distance multiplied relative occurrence by 0.76 (95% interval 0.70–0.81) in seagrasses, 0.80 (0.76–0.84) in mangroves and 0.71 (0.66–0.76) in kelps. Distance accounted for 79%, 65% and 63% of the gain beyond SST, and ranked first among the local variables in 100%, 96% and 100% of the fits (Fig. B). The decline also held within groups: the estimate was below 1 in all 19 species with at least 30 records, and the interval excluded 1 in 16 of them.</p>
+
+<p><strong>The other effects differed among groups.</strong> Kelps occurred more often in more saline water (1.29, 1.14–1.47), and mangroves in water that was more turbid than expected (1.13, 1.07–1.23). Occurrence was lower near larger rivers in kelps (0.88, 0.79–0.97) and slightly lower in seagrasses (0.91, 0.84–0.997), with no clear effect in mangroves (0.98, 0.93–1.01). Cross-validated AUC was 0.76 for seagrasses, 0.88 for mangroves and 0.90 for kelps.</p>
+
+<p><strong>Salinity, distance and discharge carried separate information.</strong> The three variables were almost uncorrelated (r = −0.06 to 0.12), and VIF did not exceed 1.41 for any predictor. Leaving out salinity or discharge changed the other local effects by no more than 0.02 (Table S1). Salinity hardly varied with distance from the river mouth: its median was 32.4 within 10 km and 31.9 at 100–275 km. The river signal appeared in turbidity instead, with σk decreasing away from the mouth (r = −0.46). Consistent with this, the effect of σk rose to 1.16, 1.26 and 1.16 when distance was left out, and 66%, 45% and 60% of the gain beyond SST was lost.</p>
+
+<p><strong>The effect of river size was robust only in kelps.</strong> Replacing discharge with catchment area left the effects of distance, salinity and σk almost unchanged, and distance remained the most important local variable (Table S2). The effect of river size itself changed. In kelps it became stronger (0.78, 0.70–0.87), and its share of the gain beyond SST rose from 12% to 31%. In seagrasses it disappeared (0.99, 0.90–1.05). Mangroves showed no clear effect with either measure.</p>
+
+<p><strong>Weaker river influence reduced suitability in all groups.</strong> With 50% regulation, mean coastal suitability declined by 3.6% (2.0–5.6%) for seagrasses, 5.2% (3.9–7.0%) for mangroves and 3.2% (1.2–5.3%) for kelps (Fig. C). With 70% regulation the declines were 5.0% (2.7–8.0%), 7.7% (5.6–10.3%) and 4.3% (1.2–7.4%). The decline came mainly from the distance pathway in seagrasses and kelps, and mainly from the turbidity pathway in mangroves. Declines were similar with catchment area as the measure of river size (3.4%, 5.0% and 3.1% at 50% regulation). The kelp decline was the least certain. Its interval included zero when discharge was also reduced (−1.8%, −3.8 to +0.5%) and when distance to the nearest city was added to the model (−1.9%, −3.2 to +1.1%).</p>
+
+<h2>Discussion</h2>
+<p><strong>What distance to the river mouth represents.</strong> Once temperature was accounted for, distance to the river mouth was the most consistent predictor of where all three ecosystems occur. Distance is not a mechanism in itself. It summarises influences that fade away from the mouth, and global data layers capture these only in part. Turbidity captured some of them, since σk took over part of the distance effect when distance was left out. Salinity did not, because the global salinity layer shows almost no freshening near river mouths. Our weak salinity effects in seagrasses and mangroves are therefore not evidence that fresh water is unimportant to them. For the same reason, the positive salinity effect in kelps probably reflects differences among regions, not river plumes.</p>
+
+<p><strong>River size and sediment.</strong> Kelps occurred more often near river mouths but less often where the river was large. Sediment is a plausible reason for the second pattern. The sediment load of a river increases with its catchment area as well as its discharge (Syvitski and Milliman 2007), and the negative effect in kelps was stronger for catchment area. Kelps attach to hard substrate, and in laboratory experiments sediment largely prevented kelp spores from attaching and smothered young stages (Devinny and Volse 1978). Sedimentation also affects rocky-coast assemblages more widely (Airoldi 2003). Our models include neither substrate nor sediment load, so this explanation still needs a direct test. We do not interpret the corresponding pattern in seagrasses, because it depended on how river size was measured.</p>
+
+<p><strong>Limitations.</strong> First, river discharge is a modelled long-term mean. It probably omits storage and withdrawals, and it is particularly uncertain in arid regions and in basins dominated by snow, glaciers or large wetlands. Our conclusions about distance and the regulation scenarios do not depend on it, because they held with catchment area. Second, the models contain no substrate data, although substrate limits where kelps in particular can grow. Third, the salinity and turbidity layers are too coarse to resolve small river plumes. Fourth, occurrence records are concentrated near cities. Adding distance to the nearest city weakened the distance effect (0.83, 0.88 and 0.77), although all intervals still excluded 1. Finally, the scenarios apply spatial associations to a change in river influence. They show how sensitive suitability is to that change and should not be read as forecasts of the effect of particular dams.</p>
+
+<h2>Tables</h2>
+<p><strong>Table 1.</strong> Effects of the predictors on the relative occurrence of each group. Values are the factor by which relative occurrence changes per SD of the predictor, with 95% intervals; bold marks intervals that exclude 1. AUC is the median of 10 background draws.</p>
+<table>
+<colgroup><col width="31%"><col width="23%"><col width="23%"><col width="23%"></colgroup>
+<tr><th>Predictor</th><th>Seagrasses</th><th>Mangroves</th><th>Kelps</th></tr>
+<tr><td>SST, 1 SD from optimum</td><td><strong>0.41 (0.35–0.47)</strong></td><td><strong>0.39 (0.30–0.46)</strong></td><td><strong>0.11 (0.08–0.14)</strong></td></tr>
+<tr><td>Distance to river mouth</td><td><strong>0.76 (0.70–0.81)</strong></td><td><strong>0.80 (0.76–0.84)</strong></td><td><strong>0.71 (0.66–0.76)</strong></td></tr>
+<tr><td>Salinity</td><td>1.01 (0.96–1.11)</td><td>1.00 (0.97–1.04)</td><td><strong>1.29 (1.14–1.47)</strong></td></tr>
+<tr><td>Turbidity residual, σk</td><td>1.04 (0.99–1.12)</td><td><strong>1.13 (1.07–1.23)</strong></td><td>1.00 (0.92–1.07)</td></tr>
+<tr><td>River discharge</td><td><strong>0.91 (0.84–0.997)</strong></td><td>0.98 (0.93–1.01)</td><td><strong>0.88 (0.79–0.97)</strong></td></tr>
+<tr><td>SST optimum (°C)</td><td>18.5 (17.8–19.3)</td><td>29.3 (27.4–31.5)</td><td>13.2 (12.7–13.8)</td></tr>
+<tr><td>Cross-validated AUC</td><td>0.759</td><td>0.876</td><td>0.899</td></tr>
+</table>
+
+<p><strong>Table S1.</strong> Effects of the local variables when one of them is left out. Values are in the order seagrasses / mangroves / kelps, as in Table 1; bold marks 95% intervals that exclude 1. The last column is the percentage of the gain beyond SST that is lost.</p>
+<table>
+<colgroup><col width="18%"><col width="17%"><col width="17%"><col width="17%"><col width="17%"><col width="14%"></colgroup>
+<tr><th>Left out</th><th>Distance</th><th>Salinity</th><th>σk</th><th>Discharge</th><th>Gain lost (%)</th></tr>
+<tr><td>None</td><td><strong>0.76/0.80/0.71</strong></td><td>1.01/1.00/<strong>1.29</strong></td><td>1.04/<strong>1.13</strong>/1.00</td><td><strong>0.91</strong>/0.98/<strong>0.88</strong></td><td>–</td></tr>
+<tr><td>Salinity</td><td><strong>0.76/0.80/0.71</strong></td><td>–</td><td>1.04/<strong>1.13</strong>/1.00</td><td><strong>0.91</strong>/0.98/<strong>0.86</strong></td><td>0/0/22</td></tr>
+<tr><td>Discharge</td><td><strong>0.75/0.80/0.70</strong></td><td>1.02/1.00/<strong>1.30</strong></td><td>1.04/<strong>1.13</strong>/1.00</td><td>–</td><td>7/1/8</td></tr>
+<tr><td>Distance</td><td>–</td><td>1.00/1.00/<strong>1.24</strong></td><td><strong>1.16/1.26/1.16</strong></td><td><strong>0.89</strong>/0.99/<strong>0.85</strong></td><td>66/45/60</td></tr>
+</table>
+
+<p><strong>Table S2.</strong> Results with river size measured as discharge (main analysis) and as catchment area (sensitivity analysis). Importance is the share of the gain beyond SST. Effects are as in Table 1.</p>
+<table>
+<colgroup><col width="17%"><col width="14%"><col width="23%"><col width="23%"><col width="23%"></colgroup>
+<tr><th>Result</th><th>River size</th><th>Seagrasses</th><th>Mangroves</th><th>Kelps</th></tr>
+<tr><td>Effect of river size</td><td>Discharge</td><td><strong>0.91 (0.84–0.997)</strong></td><td>0.98 (0.93–1.01)</td><td><strong>0.88 (0.79–0.97)</strong></td></tr>
+<tr><td></td><td>Area</td><td>0.99 (0.90–1.05)</td><td>1.03 (0.99–1.11)</td><td><strong>0.78 (0.70–0.87)</strong></td></tr>
+<tr><td>Effect of distance</td><td>Discharge</td><td><strong>0.76 (0.70–0.81)</strong></td><td><strong>0.80 (0.76–0.84)</strong></td><td><strong>0.71 (0.66–0.76)</strong></td></tr>
+<tr><td></td><td>Area</td><td><strong>0.75 (0.70–0.80)</strong></td><td><strong>0.80 (0.76–0.84)</strong></td><td><strong>0.73 (0.68–0.79)</strong></td></tr>
+<tr><td>Importance, distance / river size (%)</td><td>Discharge</td><td>79 / 9</td><td>65 / 0.5</td><td>63 / 12</td></tr>
+<tr><td></td><td>Area</td><td>83 / 2</td><td>65 / 2</td><td>50 / 31</td></tr>
+<tr><td>Change with 50% regulation (%)</td><td>Discharge</td><td>−3.6 (−5.6, −2.0)</td><td>−5.2 (−7.0, −3.9)</td><td>−3.2 (−5.3, −1.2)</td></tr>
+<tr><td></td><td>Area</td><td>−3.4 (−5.5, −1.9)</td><td>−5.0 (−6.7, −3.5)</td><td>−3.1 (−5.1, −1.4)</td></tr>
+<tr><td>Cross-validated AUC</td><td>Discharge</td><td>0.759</td><td>0.876</td><td>0.899</td></tr>
+<tr><td></td><td>Area</td><td>0.752</td><td>0.879</td><td>0.905</td></tr>
+</table>
+
+<h2>Figure legends</h2>
+<p><strong>Figure A.</strong> Effects of the five predictors on the relative occurrence of seagrasses, mangroves and kelps, as the factor of change per SD (for SST, per SD away from the optimum). Points are medians of 10 background draws and lines are 95% intervals. The axis is logarithmic.（onestage_effects）</p>
+<p><strong>Figure B.</strong> Importance of the predictors as Shapley shares of the model gain: (a) all five variables and (b) the four local variables, as shares of the gain beyond SST. Points and lines as in Figure A.（onestage_importance_nosign）</p>
+<p><strong>Figure C.</strong> Change in mean coastal suitability under river regulation: (a) at 30%, 50% and 70% regulation and (b) by pathway at 50%. The last row of (b) also reduces discharge, as a sensitivity analysis. Points and lines as in Figure A.（onestage_scenarios）</p>
+<p><strong>Figure D.</strong> Predicted habitat suitability (cloglog output) of coastal cells within 275 km of a river mouth, as the median of 10 background draws.（onestage_map）</p>
+
+<h2>References to add</h2>
+<p>Airoldi L (2003) The effects of sedimentation on rocky coast assemblages. Oceanography and Marine Biology: An Annual Review 41:161–236.</p>
+<p>Akita S, Hashimoto K, Hanyuda T, Kawai H (2020) Molecular phylogeny and biogeography of <em>Ecklonia</em> spp. (Laminariales, Phaeophyceae) in Japan revealed taxonomic revision of <em>E. kurome</em> and <em>E. stolonifera</em>. Phycologia 59:330–339.</p>
+<p>Devinny JS, Volse LA (1978) Effects of sediments on the development of <em>Macrocystis pyrifera</em> gametophytes. Marine Biology 48:343–348.</p>
+<p>Döll P, Kaspar F, Lehner B (2003) A global hydrological model for deriving water availability indicators: model tuning and validation. Journal of Hydrology 270:105–134.</p>
+<p>Lehner B (2019) HydroRIVERS: Global river network delineation derived from HydroSHEDS data at 15 arc-second resolution. Technical Documentation Version 1.0.</p>
+<p>Lehner B, Grill G (2013) Global river hydrography and network routing: baseline data and new approaches to study the world’s large river systems. Hydrological Processes 27:2171–2186.</p>
+<p>Linke S, Lehner B, Ouellet Dallaire C, et al. (2019) Global hydro-environmental sub-basin and river reach characteristics at high spatial resolution. Scientific Data 6:283.</p>
+<p>Lipovetsky S, Conklin M (2001) Analysis of regression in game theory approach. Applied Stochastic Models in Business and Industry 17:319–330.</p>
+<p>Phillips SJ, Anderson RP, Dudík M, Schapire RE, Blair ME (2017) Opening the black box: an open-source release of Maxent. Ecography 40:887–893.</p>
+<p>Syvitski JPM, Milliman JD (2007) Geology, geography, and humans battle for dominance over the delivery of fluvial sediment to the coastal ocean. The Journal of Geology 115:1–19.</p>
+<p>Tyberghein L, Verbruggen H, Pauly K, Troupin C, Mineur F, De Clerck O (2012) Bio-ORACLE: a global environmental dataset for marine species distribution modelling. Global Ecology and Biogeography 21:272–281.</p>
+</main>
+</body></html>
