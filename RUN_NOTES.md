@@ -45,6 +45,7 @@ BC_CORES=8 Rscript R/16_onestage_importance.R output_maxent    # importance (Sha
 BC_CORES=8 Rscript R/18_onestage_sensitivity.R output_maxent   # review checks (city, 10° blocks, weights, L, mouth), ~5 min; needs PROJ_DATA
 Rscript R/19_onestage_kelp_L500.R output_maxent      # kelp scenarios at L = 500 km (its best) + kelp top-1% coasts, ~2 min
 BC_CORES=8 Rscript R/20_onestage_three_vars.R output_maxent   # salinity / distance / discharge: correlations, VIF, drop-one, catchment area, ~3 min
+BC_CORES=8 Rscript R/22_onestage_area_sens.R output_maxent    # sensitivity: catchment area for discharge (effects, scenarios, importance, AUC), ~1.5 min
 for L in "output_onestage en" "doc/reply_figs ja"; do
   for f in 09_onestage_figs 11_onestage_scenario_figs 13_onestage_species_figs 17_onestage_importance_figs 21_onestage_three_vars_figs; do
     Rscript R/$f.R output_maxent $L; done; done
@@ -106,6 +107,7 @@ maxnet 0.1.4, xgboost 3.4.2.1, ranger 0.18.0; EOT20 tides present).
 | 2026-12-16 | short report: Fig 1 without the +/−/0 direction marks (user: the directions are in Fig 2); new `onestage_importance_nosign_small.png`; part 2 keeps the marked figure | done | R/17; report_onestage_20261208 artifact 35BWsS5… v7 |
 | 2026-12-16 | report style (user): Hiragino Kaku Gothic, 12 pt for everything, black text, emphasis by bold only. Word: pandoc `--reference-doc=doc/reference_ja_hiragino12.docx` (reference_ja.docx with every rFonts = "ヒラギノ角ゴシック W3", every sz = 24, colours and italics removed, headings bold, East Asian language ja-JP); page CSS the same. Figure text unchanged | done | report_onestage_20261208 artifact 35BWsS5… v8 |
 | 2026-12-22 | short report OK'd; co-author asks to defend salinity + distance + discharge in one model and doubts the discharge estimate → `R/20` (correlations, VIF, drop-one, catchment area instead of discharge), figure `R/21`; reply part 4 (2 pages); table shading/borders in reference_ja_hiragino12.docx made black and white | done | §3t; artifact 8f1puseHswhmCpsVunBGFo |
+| 2026-12-22 | user decision: discharge stays in the main model, catchment area = sensitivity analysis → `R/22` (paired effects, scenarios, importance, CV AUC); reply part 4 reworded (its first version said the swap changes no conclusion — not true for the river-size effect) | done | §3t; artifact 8f1puseH… |
 
 Environment notes: conda-forge GDAL needs `libgdal-hdf5 libgdal-netcdf` or terra
 cannot open the EOT20 `.nc` files (run halts at the tidal step). Running three
@@ -919,6 +921,31 @@ full HTML document (publish_files); the docx build takes `<main>` only.
 
 ---
 
+**Catchment area as the sensitivity analysis (`R/22`; user decision
+2026-12-22: discharge stays in the main model).** Same rows, draws and
+resamples for both models; the discharge side reproduces R/10 and R/16 (max
+|diff| 5e-16), the area side R/20's swap_B. sg / mg / kp, discharge → area:
+
+| | discharge (main) | catchment area |
+|---|---|---|
+| river size, × per SD | 0.91* / 0.98 / 0.88* | 0.99 / 1.03 / 0.78* |
+| importance beyond SST, distance | 79 / 65 / 63% | 83 / 65 / 50% |
+| importance beyond SST, river size | 9 / 0.5 / 12% | 2 / 2 / 31% |
+| importance beyond SST, salinity | 0 / 1 / 21% | 0 / 1 / 17% |
+| distance first among the four | 100 / 96 / 100% of fits | 100 / 97 / 90% |
+| 50% regulation | −3.6 / −5.2 / −3.2 | −3.4 / −5.0 / −3.1 |
+| 70% regulation | −5.0 / −7.7 / −4.3 | −4.8 / −7.2 / −4.2 |
+| spatial-block CV AUC | 0.759 / 0.876 / 0.899 | 0.752 / 0.879 / 0.905 |
+
+Unchanged: distance first, the other effects, the scenarios (all still exclude
+0). Changed: the river-size effect. Kelp: stronger with area and second in
+importance ahead of salinity (gain beyond SST +14% [5, 30], AUC +0.003 to
++0.010 in every draw). Seagrass: gone (AUC −0.009 to −0.002). So "fewer near
+big rivers" is robust for kelp only; write the seagrass one as dependent on
+the measure of river size, and the sediment reading for kelp first.
+
+---
+
 ## 4. Departures from v5
 
 | quantity | v5 (manuscript) | v5 code, this server | revision (cap 100) |
@@ -974,6 +1001,8 @@ move within noise.
 - [x] **Discharge pathway in the scenarios** (user, 2026-12-08): main = v5's two
       pathways, discharge held fixed; the discharge pathway (with and without
       decay) reported as sensitivity (§3q).
+- [x] **River-size measure** (user, 2026-12-22): discharge in the main model,
+      catchment area as the sensitivity analysis (§3t, `R/22`).
 - [x] **Sampling-effort proxy** (distance to nearest populated place): sensitivity
       only, not in the main model (user, 2026-12-08, §3r).
 - [ ] Optional, offered to the co-author: catchment land use from RiverATLAS;
@@ -997,7 +1026,8 @@ move within noise.
 
 | section | what changes |
 |---|---|
-| Methods — predictors | catchment area → discharge, with the rationale |
+| Methods — predictors | catchment area → discharge, with the rationale; catchment area as sensitivity (§3t) |
+| Results / Supplementary — river size | sensitivity table discharge vs catchment area (§3t); "fewer near big rivers" claimed for kelp only |
 | Methods — distance | functional form selected rather than assumed; resolves the inconsistency with the scenario model |
 | Methods — taxa | *Ecklonia cava* complex, Akita et al. (2020), the GBIF backbone limitation, and the per-species cap |
 | Methods — scenarios | the distance pathway now actually enters the prediction |

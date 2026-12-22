@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>回答その4 塩分・距離・流量</title>
-<meta name="claude:search" content="A two-page reply memo in Japanese to a co-author on a global coastal blue-carbon species distribution model. It shows that salinity, distance to the river mouth and river discharge are nearly uncorrelated, that dropping one leaves the other effects unchanged, and how the discharge estimate was checked. Black text on white with one three-panel figure and two tables.">
+<meta name="claude:search" content="A two-page reply memo in Japanese to a co-author on a global coastal blue-carbon species distribution model. It shows that salinity, distance to the river mouth and river discharge are nearly uncorrelated, that dropping one leaves the other effects unchanged, and what changes when catchment area replaces discharge as a sensitivity analysis. Black text on white with one three-panel figure and two tables.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -43,12 +43,12 @@ li{margin:6px 0}
 <h1>回答その4：塩分・河口からの距離・河川流量を同じモデルに入れてよいか</h1>
 
 <div class="lead">
-<p><strong>結論：</strong>塩分・河口からの距離・河川流量の3つは、データの上では互いにほとんど関係がなく（相関 −0.06〜0.12）、1つを抜いても残りの効果はほぼ変わりません。3つは別々の情報を持っているので、同じモデルに入れても効果を取り合いません。全球の塩分データでは河口から広がる淡水が見えず、川の影響は濁りの残差 σk に出ています。流量は推定値で誤差がありますが、流域面積に置き換えても結論は変わりません。</p>
+<p><strong>結論：</strong>塩分・河口からの距離・河川流量の3つは、データの上では互いにほとんど関係がなく（相関 −0.06〜0.12）、1つを抜いても残りの効果はほぼ変わりません。3つは別々の情報を持っているので、同じモデルに入れても効果を取り合いません。全球の塩分データでは河口から広がる淡水が見えず、川の影響は濁りの残差 σk に出ています。川の大きさは流量で表します。感度分析で流域面積に置き換えても、距離が1位であることとシナリオの結果はほぼ変わりませんが、川の大きさの効果はコンブで強まり、海草で消えます。</p>
 </div>
 
 <h2>1　3つの変数の関係</h2>
 <img class="fig" data-docx-width="14cm" src="reply_figs/onestage_three_vars_small.png" alt="河口からの距離と塩分・流量・σk">
-<p class="cap">図1　河口からの距離と、塩分・最寄りの河口の流量・σk（河口から275 km 以内の沿岸の全格子、13,707格子）。点は中央値、線は四分位範囲。相関は対数の距離との相関。</p>
+<p class="cap">図1　河口からの距離と、塩分・流量・σk（沿岸の全13,707格子）。点は中央値、線は四分位範囲。相関は対数の距離との相関。</p>
 
 <div class="scroll"><table>
 <tr><th></th><th>水温</th><th>塩分</th><th>σk</th><th>距離</th><th>流量</th></tr>
@@ -60,8 +60,8 @@ li{margin:6px 0}
 </table></div>
 <p class="cap">表1　説明変数どうしの相関（背景点約1,200点、引き直し10回の中央値。距離と流量は対数）と VIF（5〜10を超えると問題とされる指標）。太字は3つの間の相関で、沿岸の全格子でも −0.06〜0.02 です。</p>
 <ul>
-<li><strong>塩分が河口付近で下がらない</strong>のは、全球の塩分データ（約9 km の格子の平均値）では河口の淡水の広がりが見えないためです。10月の確認では、沖合の値と比べて河口から10 km 以内で0.15 PSU（中央値）低いだけで、その差は川の大きさと距離ではほとんど説明できませんでした（R² ≈ 0.05）。</li>
-<li><strong>河口に近いほど高いのは σk だけ</strong>です（相関 −0.46）。σk は濁りのうち塩分と水温で説明できない分なので、塩分とは関係がありません。川の影響は濁りに出ています。</li>
+<li><strong>塩分が河口付近で下がらない</strong>のは、全球の塩分データ（約9 km の格子）では河口の淡水の広がりが見えないためです。10月の確認でも、河口から10 km 以内の塩分は沖合より0.15 PSU（中央値）低いだけでした。</li>
+<li><strong>河口に近いほど高いのは σk だけ</strong>です（相関 −0.46）。川の影響は、塩分ではなく濁りに出ています。</li>
 </ul>
 
 <h2>2　1つ抜いたときの効果</h2>
@@ -74,18 +74,17 @@ li{margin:6px 0}
 <tr><td>流量を抜く</td><td class="n"><strong>0.75/0.80/0.70</strong></td><td class="n">1.02/1.00/<strong>1.30</strong></td><td class="n">1.04/<strong>1.13</strong>/1.00</td><td class="n">—</td></tr>
 <tr><td>流量→流域面積</td><td class="n"><strong>0.75/0.80/0.73</strong></td><td class="n">1.02/1.00/<strong>1.26</strong></td><td class="n">1.04/<strong>1.13</strong>/1.00</td><td class="n">0.99/1.03/<strong>0.78</strong></td></tr>
 </table></div>
-<p class="cap">表2　各変数が 1 SD 増えたときの出現しやすさの倍率（海草/マングローブ/コンブ。回答その1〜3と同じ MaxEnt）。太字は95%区間（背景点の引き直し10回 ×（全データ＋1°格子のブートストラップ20回））が1をまたがないもの。最後の行の流量の欄は流域面積（HydroRIVERS の上流面積、対数）の効果。</p>
+<p class="cap">表2　各変数が 1 SD 増えたときの出現しやすさの倍率（海草/マングローブ/コンブ。モデルと95%区間の求め方は回答その1〜3と同じ）。太字は95%区間が1をまたがないもの。最後の行は感度分析で、流量の欄は流域面積（対数）の効果。</p>
 <ul>
-<li><strong>流量や塩分を抜いても</strong>、ほかの効果は0.02以内しか変わりません。当てはまり（gain）の低下も、水温以外の部分の1〜8%（流量）、0〜19%（塩分、19%はコンブ）です。</li>
+<li><strong>流量や塩分を抜いても</strong>、ほかの効果は0.02以内しか変わりません。当てはまり（gain）の低下は、水温以外の部分の1〜8%（流量）と0〜19%（塩分）です。</li>
 <li><strong>距離を抜くと</strong>、当てはまりは水温以外の部分の42〜70%を失い、σk の効果が大きくなります。河口に近いほど濁っているので（表1）、距離の役割の一部を σk が代わりに担うためです。塩分と流量の効果はほとんど変わりません。</li>
 </ul>
 
-<h2>3　流量の推定について</h2>
+<h2>3　流量の推定と、流域面積による感度分析</h2>
 <ul>
-<li><strong>データと誤差：</strong>HydroRIVERS の流量（最寄りの河口の値）で、全球の水収支モデル WaterGAP（v2.2）による1971〜2000年平均の「自然流量」です。ダムでの貯留や取水（灌漑などで使われて蒸発する分も含む）は入っていないと考えられます。観測（世界3,003地点）との差は平均35%（100 m³/s 以上の川では13%）で、乾燥地や雪氷の多い地域では大きくなります。</li>
-<li><strong>使い方：</strong>流量は川の大きさの目安として対数で使っており、1 SD は流量の約3.3倍です。35%の誤差は、これよりかなり小さい差です。</li>
-<li><strong>流域面積に置き換えても</strong>（表2の最後の行）、距離・塩分・σk の効果は変わりません。川が大きいほど少ないという向きは、コンブでははっきりしますが、海草とマングローブでははっきりしません。</li>
-<li><strong>シナリオへの影響：</strong>流量規制シナリオの主な計算では流量の値を固定しているので（回答その3）、推定誤差はシナリオの結果にほとんど影響しません。</li>
+<li><strong>流量のデータと誤差：</strong>HydroRIVERS の流量（最寄りの河口の値）で、水収支モデル WaterGAP（v2.2）による1971〜2000年平均の「自然流量」です。ダムでの貯留や取水は入っていないと考えられます。観測（世界3,003地点）との差は平均35%ですが、対数で使っていて 1 SD が約3.3倍なので、それよりかなり小さい差です。乾燥地や雪氷の多い地域では誤差が大きくなります。</li>
+<li><strong>流域面積に置き換えても変わらないこと：</strong>距離・塩分・σk の効果（表2の最後の行）、水温以外では距離が1位であること、流量規制シナリオの結果です。流量50%減での好適度の変化は −3.4/−5.0/−3.1%で、流量を使った場合（−3.6/−5.2/−3.2%）とほぼ同じです。</li>
+<li><strong>変わること：</strong>川の大きさの効果です。コンブでは強まり（0.88 → 0.78）、水温以外の中での重要度も12%から31%に上がって、塩分（17%）を抜いて2位になります。海草では消えます（0.91 → 0.99）。「大きな川の近くほど少ない」とはっきり言えるのはコンブだけです。</li>
 </ul>
 
 </main>
