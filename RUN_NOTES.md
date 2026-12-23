@@ -112,6 +112,7 @@ maxnet 0.1.4, xgboost 3.4.2.1, ranger 0.18.0; EOT20 tides present).
 | 2026-12-22 | **manuscript text for the one-stage model** (user): abstract sentences, Methods, Results, Discussion, limitations, Tables 1/S1/S2, legends, references → `doc/manuscript_text_20261222.{html,docx}` (Word reference `doc/reference_manuscript_en.docx`: Times New Roman / Hiragino, 12 pt, black). English importance figure without direction marks (`output_onestage/onestage_importance_nosign`). Every table cell checked against the CSVs. The v5 manuscript itself is not on the server or in the user's Drive, so nothing was inserted in it | done | part 4 gain-loss numbers corrected (§3t) |
 | 2026-12-22 | part 4: correlation table and distance-profile figure replaced by a **pair plot**, and a **figure for the catchment-area sensitivity** added (user) → `R/23` (ja: `doc/reply_figs`, en: `output_onestage`); still 2 pages (Word reference with 2 cm top/bottom margins, `doc/reference_ja_hiragino12_m20.docx`). Kelp river-size share with catchment area corrected 31 → 30% (30.496; had been rounded twice) in part 4, the manuscript text and §3t | done | artifact 8f1puseH… |
 | 2026-12-23 | analysis report as sent and OK'd (Word, 2026-12-16): section 5 with the catchment-area sensitivity figure added; conclusion now says "fewer near big rivers" is clear for kelp only, and section 2 that the seagrass effect disappears with catchment area (user) → `doc/261223BC_解析レポート_v2.docx` (5 pages; edited in Word format directly, the HTML/page version of the report is not changed) | done | §3t, `R/23` |
+| 2026-12-23 | co-author: salinity from river size and distance together (S or log S = b0 + b1·B + b2·log D) → `R/24`; other models incl. D itself (user) → `R/25`; one-page reply doc/261223BC_塩分の推定.docx (format of the excerpt the user sent) | done | §3u |
 
 Environment notes: conda-forge GDAL needs `libgdal-hdf5 libgdal-netcdf` or terra
 cannot open the EOT20 `.nc` files (run halts at the tidal step). Running three
@@ -954,6 +955,46 @@ big rivers" is robust for kelp only; write the seagrass one as dependent on
 the measure of river size, and the sediment reading for kelp first.
 
 ---
+
+### 3u. Salinity from river size and distance together (new, `R/24`, 2026-12-23)
+
+Co-author: the relation may be one-to-two, S = b0 + b1·B + b2·log D, or log S.
+Coastal background, median over ten draws (n ≈ 1,190); SD of S = 5.70 PSU.
+
+| model | R² | RMSE (PSU) |
+|---|---|---|
+| S ~ discharge + log D | 0.025 | 5.64 |
+| S ~ catchment area + log D | 0.016 | 5.65 |
+| log S ~ discharge + log D | 0.015 (log scale) | 5.81 (back-transformed) |
+| log S ~ catchment area + log D | 0.013 (log scale) | 5.83 (back-transformed) |
+
+Signs as expected: log D +1.3 PSU per tenfold distance (all draws p < 0.01),
+discharge −0.7 PSU per 1,000 m³/s (negative in 10/10 draws, p < 0.05 in 9),
+catchment area unclear (8/10 negative). p-values ignore spatial autocorrelation.
+log B, B × log D, < 50 km from a mouth, S ≥ 20 only: R² ≤ 0.03 (medians).
+Salinity follows the sea region instead: the mean of the other points in the
+same 10° block predicts it with R² 0.85, RMSE 2.3 PSU; within blocks B and
+log D explain 3% of what is left. Baltic: observed 6.5, fitted 31.7 PSU.
+So the pair adds no hidden collinearity (VIF of S on the two ≈ 1.03).
+
+**Other models (user, `R/25`).** Predicting S; R² in sample / in 10-fold CV
+(medians of ten draws). CV leaves out whole 10° blocks, except * = random points.
+
+| model | R² | R² (CV) | RMSE (CV) |
+|---|---|---|---|
+| Q + log D | 0.025 | 0.01 | 5.74 |
+| Q + D (D itself) | 0.024 | 0.01 | 5.74 |
+| A + D | 0.012 | 0.00 | 5.75 |
+| Q + 1/(D+1); Q + exp(−D/50) | 0.016; 0.020 | 0.00; 0.01 | 5.76 |
+| b0 − b1·Q^β·exp(−D/L), β and L searched | 0.019 | 0.00 | 5.73 |
+| GAM te(log Q, log D) | 0.043 | 0.01 | 5.76 |
+| random forest Q, A, D | 0.72 | 0.03 | 5.66 |
+| all rivers, log Σ Q·exp(−d/L), L = 100–200 km | 0.061 | 0.05 | 5.59 |
+| smooth surface of latitude and longitude* | 0.90 | 0.88 | 2.10 |
+| surface + Q + D* (or log D) | 0.90 | 0.88 | 2.10 |
+
+The random forest only memorises places (Q and A identify the nearest river):
+nothing is left in a new region. log S ~ B + D: R² 0.01 (log scale).
 
 ## 4. Departures from v5
 
