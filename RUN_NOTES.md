@@ -112,7 +112,7 @@ maxnet 0.1.4, xgboost 3.4.2.1, ranger 0.18.0; EOT20 tides present).
 | 2026-12-22 | **manuscript text for the one-stage model** (user): abstract sentences, Methods, Results, Discussion, limitations, Tables 1/S1/S2, legends, references → `doc/manuscript_text_20261222.{html,docx}` (Word reference `doc/reference_manuscript_en.docx`: Times New Roman / Hiragino, 12 pt, black). English importance figure without direction marks (`output_onestage/onestage_importance_nosign`). Every table cell checked against the CSVs. The v5 manuscript itself is not on the server or in the user's Drive, so nothing was inserted in it | done | part 4 gain-loss numbers corrected (§3t) |
 | 2026-12-22 | part 4: correlation table and distance-profile figure replaced by a **pair plot**, and a **figure for the catchment-area sensitivity** added (user) → `R/23` (ja: `doc/reply_figs`, en: `output_onestage`); still 2 pages (Word reference with 2 cm top/bottom margins, `doc/reference_ja_hiragino12_m20.docx`). Kelp river-size share with catchment area corrected 31 → 30% (30.496; had been rounded twice) in part 4, the manuscript text and §3t | done | artifact 8f1puseH… |
 | 2026-12-23 | analysis report as sent and OK'd (Word, 2026-12-16): section 5 with the catchment-area sensitivity figure added; conclusion now says "fewer near big rivers" is clear for kelp only, and section 2 that the seagrass effect disappears with catchment area (user) → `doc/261223BC_解析レポート_v2.docx` (5 pages; edited in Word format directly, the HTML/page version of the report is not changed) | done | §3t, `R/23` |
-| 2026-12-23 | co-author: salinity from river size and distance together (S or log S = b0 + b1·B + b2·log D) → `R/24`; other models incl. D itself (user) → `R/25`; one-page reply doc/261223BC_塩分の推定.docx (format of the excerpt the user sent) | done | §3u |
+| 2026-12-23 | co-author: salinity from river size and distance together (S or log S = b0 + b1·B + b2·log D) → `R/24`; other models incl. D itself (user) → `R/25`; two-page reply doc/261223BC_塩分の推定.docx (format of the excerpt the user sent) | done | §3u |
 
 Environment notes: conda-forge GDAL needs `libgdal-hdf5 libgdal-netcdf` or terra
 cannot open the EOT20 `.nc` files (run halts at the tidal step). Running three
@@ -991,10 +991,11 @@ So the pair adds no hidden collinearity (VIF of S on the two ≈ 1.03).
 | random forest Q, A, D | 0.72 | 0.03 | 5.66 |
 | all rivers, log Σ Q·exp(−d/L), L = 100–200 km | 0.061 | 0.05 | 5.59 |
 | smooth surface of latitude and longitude* | 0.90 | 0.88 | 2.10 |
-| surface + Q + D* (or log D) | 0.90 | 0.88 | 2.10 |
+| surface + Q + D* (or log D) | 0.90 | 0.87 | 2.10 |
 
 The random forest only memorises places (Q and A identify the nearest river):
-nothing is left in a new region. log S ~ B + D: R² 0.01 (log scale).
+nothing is left in a new region. Table and scatter plots of four of the models
+(`doc/reply_figs/onestage_sal_models.png`) are section 8 of the reply. log S ~ B + D: R² 0.01 (log scale).
 
 ## 4. Departures from v5
 
