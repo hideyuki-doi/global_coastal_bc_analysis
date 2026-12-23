@@ -1,10 +1,16 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>1段階モデル再解析への回答</title>
-<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="An analysis report in Japanese, a reply to a co-author on a global coastal blue-carbon species distribution model. It covers the importance and direction of each predictor for seagrass, mangrove and kelp, a habitat suitability map, river flow regulation scenarios, a pair plot of the correlations among predictors, and a sensitivity analysis with catchment area in place of discharge. Black text on white with six figures.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE work: a reply to a co-author, read once carefully and kept for the revision
-   IDEA a short memo (user 2026-12-14: importance, direction, map, projection; nothing else)
+   IDEA importance, direction, map, projection (user 2026-12-14); text as in the Word file OK'd 2026-12-22,
+        plus correlation pair plot and catchment-area sensitivity (user 2026-12-23)
    PICTURE figure 1, the importance of each variable per ecosystem, directly under the conclusion
    COLOUR user 2026-12-16: no coloured text — black ink on white (inverted in dark mode); emphasis by bold only
    TYPE user 2026-12-16: Hiragino Kaku Gothic (Noto Sans JP where Hiragino is missing), 12 pt for everything
@@ -33,24 +39,21 @@ td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
 ul{padding-left:1.3em}
 li{margin:6px 0}
 </style>
-
-
+</head>
+<body>
 <main>
 <h1>共著者コメントへの回答：1段階モデルによる再解析</h1>
-
-<div class="lead">
-<p><strong>結論：</strong>水温以外の要因では、3群とも<strong>河口からの距離</strong>が最も強く効いています。向きはどの群も「河口に近いほど多い」です。2番目は群で違い、マングローブでは濁りの残差 σk（濁った場所に多い）、コンブでは塩分（低塩分の場所を避ける）です。河川流量の効果は小さく、向きは「大きな川の近くほど少ない」でした。</p>
+<p><strong>方法：</strong>説明変数は水温（2次の項も）・塩分・σk（濁度のうち塩分と水温で説明できない分）・河口からの距離・河川流量で、沿岸全体の平均0・標準偏差1にそろえました。MaxEnt（maxnet、正則化の倍率 2）で、形は直線（水温は2次）に限定。重要度は gain の Shapley 値による配分。95%区間は背景点の引き直し10回 ×（全データ＋1°格子のブートストラップ20回）から。在データの昆布についてはコメントいただいた通り属などを変更したものを使っています。</p>
+<p><strong>結論：</strong>水温以外の要因では、3群とも河口からの距離が最も強く効いています。向きはどの群も「河口に近いほど多い」です。2番目は群で違い、マングローブでは濁りの残差 σk（濁った場所に多い）、コンブでは塩分（低塩分の場所を避ける）です。河川流量の効果は小さく、「大きな川の近くほど少ない」とはっきり言えるのはコンブだけでした。</p>
 <ul>
 <li><strong>推定法：</strong>原稿と同じ MaxEnt で、群ごとに1つのモデルです。</li>
 <li><strong>水温</strong>は重要度の6〜7割を占めます。背景点を世界中の沿岸からとっているので、まず「どの気候帯にいるか」が効くためです。これまでの1つ目のモデル（分布の範囲）に当たる部分です。</li>
-<li>水温以外の4つは、これまでの2つ目のモデル（局所要因）に当たる部分です。このうち<strong>距離</strong>が6〜8割を占めます。2位は<strong>マングローブでは σk</strong>（34%）、<strong>コンブでは塩分</strong>（21%）です。<strong>流量</strong>は0.5〜12%です（図1）。</li>
-<li>流量規制シナリオ（原稿 v5 と同じ2経路）では、流量50%減で海草 −3.6%、マングローブ −5.2%、コンブ −3.2% と、3群とも好適度が下がります。マングローブはどの確認でも減り、コンブの減少は確認によっては消えます（4章）。</li>
+<li>水温以外の4つは、これまでの2つ目のモデル（局所要因）に当たる部分です。このうち距離が6〜8割を占めます。2位はマングローブでは σk（34%）、コンブでは塩分（21%）です。流量は0.5〜12%です（図1）。</li>
 </ul>
-</div>
 
-<h2>1　重要度</h2>
-<img class="fig" data-docx-width="14cm" src="reply_figs/onestage_importance_nosign_small.png" alt="各変数の重要度">
-<p class="cap">図1　各変数の重要度（%）。重要度は、モデルの当てはまりのよさ（gain。回帰の R² に当たる量）のうち各変数が担う割合です。(a) 5つの変数で合計100%。(b) 水温以外の4つで合計100%。点は中央値、線は95%区間。効果の向きは図2に示します。</p>
+<h2>1　１モデルでやった時の重要度</h2>
+<img class="fig" src="reply_figs/onestage_importance_nosign_small.png" alt="各変数の重要度">
+<p class="cap">図1　各変数の重要度（%）。 (a) 5つの変数で合計100%。(b) 水温以外の4つで合計100%。点は中央値、線は95%区間。効果の向きは図2に示します。</p>
 <ul>
 <li><strong>水温以外では、3群とも距離が1位。</strong>210通りの当てはめ（背景点の引き直しとブートストラップ）のうち、海草とコンブではすべて、マングローブでは96%で1位でした。</li>
 <li><strong>2位は群で違う。</strong>マングローブは σk（水温以外の34%）、コンブは塩分（21%）です。海草では σk（11%）と流量（9%）が続きますが、どちらも小さめです。</li>
@@ -59,25 +62,24 @@ li{margin:6px 0}
 </ul>
 
 <h2>2　効果の向き</h2>
-<img class="fig" data-docx-width="11cm" style="max-width:640px" src="reply_figs/onestage_effects_small.png" alt="各変数の効果の向きと大きさ">
+<img class="fig" style="max-width:640px" src="reply_figs/onestage_effects_small.png" alt="各変数の効果の向きと大きさ">
 <p class="cap">図2　各変数が 1 SD（沿岸全体の標準偏差）増えたときの、出現しやすさの倍率。水温は、最適水温から 1 SD（約12 °C）離れたときの倍率です。×1 より左は「値が大きいほど出現しにくい」で、距離では「河口に近いほど出現しやすい」を意味します。点は中央値、線は95%区間。</p>
 <ul>
 <li><strong>河口からの距離：</strong>3群とも「近いほど多い」。距離が約3倍になると、出現しやすさは海草で約0.75倍、マングローブで約0.8倍、コンブで約0.7倍になります。種ごとでも19種すべてで同じ向きです。</li>
 <li><strong>塩分：</strong>効くのはコンブだけで、塩分が約6 PSU 高いと約1.3倍出現しやすくなります。</li>
 <li><strong>濁りの残差 σk：</strong>群全体で効くのはマングローブだけで、濁った場所ほど出現しやすくなります（約1.1倍）。海草とコンブでは種によって向きが逆で、打ち消し合っています（濁った場所に多い：アマモ類・北大西洋のコンブ類、澄んだ場所に多い：カジメ）。</li>
-<li><strong>河川流量：</strong>大きな川の近くほど、海草とコンブはやや少なくなります（流量が約3倍で ×0.91、×0.88）。塩分と濁りを固定したうえでの効果で、「栄養が多いほど増える」という向きではありません。</li>
+<li><strong>河川流量：</strong>大きな川の近くほど、海草とコンブはやや少なくなります（流量が約3倍で ×0.91、×0.88）。海草の効果は、流域面積に置き換えると消えます（図6）。</li>
 </ul>
 
-<h2>3　地図</h2>
-<img class="fig" data-docx-width="14cm" src="reply_figs/onestage_map_small.png" alt="現在の好適度の地図">
+<h2>3　MaxEntの結果の地図</h2>
+<img class="fig" src="reply_figs/onestage_map_small.png" alt="現在の好適度の地図">
 <p class="cap">図3　現在の好適度（河口から275 km 以内の沿岸、背景点の引き直し10回の中央値）。</p>
 <ul>
 <li>好適度が高いのは、海草では北海・バルト海、東アジア、南米南東部、メキシコ湾など、マングローブでは東南アジア、オーストラリア北部、カリブ海、ブラジル北部など、コンブでは北東大西洋、黄海・日本、南米南部、タスマニア・ニュージーランドなどです。</li>
-<li><strong>注意：</strong>底質（岩礁か砂泥か）はモデルに入っていません。そのためコンブでは、記録のない砂泥の海岸（中国の江蘇省沿岸、ラプラタ川河口、ブエノスアイレス州南部）でも、沿岸全体の上位1〜2割の好適度になります。</li>
 </ul>
 
 <h2>4　将来予測（流量規制シナリオ）</h2>
-<img class="fig" data-docx-width="14cm" src="reply_figs/onestage_scenarios_small.png" alt="流量規制シナリオ">
+<img class="fig" src="reply_figs/onestage_scenarios_small.png" alt="流量規制シナリオ">
 <p class="cap">図4　(a) ダムによる流量の減少率と、沿岸の平均好適度の変化。(b) 50%減少時の経路別の変化と、流量そのものの減少も加えた場合（感度分析）。点は中央値、線は95%区間。</p>
 <p>原稿 v5 と同じ2つの経路で計算しました。水が澄む経路と、河川とのつながりが弱まる経路で、どちらも河口から離れるほど弱まります（e<sup>−d/50 km</sup>）。</p>
 <ul>
@@ -88,5 +90,26 @@ li{margin:6px 0}
 <li><strong>原稿 v5 の値</strong>（70%減で −8.3%、−6.0%、−3.1%）は、コードの不具合で距離の経路が入っていませんでした（修正済み。回答書で開示が必要です）。</li>
 </ul>
 
-<p class="cap"><strong>方法：</strong>在データは海草593件、マングローブ706件、コンブ504件（1種100件まで）、背景点は世界の沿岸から約1,200点。説明変数は水温（2次の項も）・塩分・σk（濁度のうち塩分と水温で説明できない分）・河口からの距離・河川流量で、沿岸全体の平均0・標準偏差1にそろえました。MaxEnt（maxnet、正則化の倍率 2）で、形は直線（水温は2次）に限定。重要度は gain の Shapley 値による配分。95%区間は背景点の引き直し10回 ×（全データ＋1°格子のブートストラップ20回）から。確認の詳細は回答その1〜3にあります。</p>
+<h2>5　説明変数どうしの相関</h2>
+<p>塩分・河口からの距離・河川流量を同じモデルに入れてよいかを、説明変数どうしの関係から確かめました。</p>
+<img class="fig" src="reply_figs/onestage_pairs.png" alt="説明変数5つのペアプロット。塩分・距離・流量どうしの相関は0.12、−0.02、−0.06">
+<p class="cap">図5　説明変数のペアプロット（太字は塩分・距離・流量）。左下は背景点（引き直し1回分、1,183点）と回帰直線、対角線は分布、右上は相関係数（引き直し10回の中央値、色が濃いほど強い）。距離と流量は対数。</p>
+<ul>
+<li><strong>塩分・距離・流量の3つは、互いにほとんど関係がありません。</strong>相関は −0.06〜0.12 で、変数の重なりを表す VIF も1.4以下です（5〜10を超えると問題とされます）。</li>
+<li><strong>関係が見えるのは2組だけです。</strong>河口に近いほど濁っていて（−0.46）、暖かい海ほど塩分が高くなります（0.46）。</li>
+<li><strong>塩分が河口付近で下がらない</strong>のは、全球の塩分データ（約9 km の格子）では河口の淡水の広がりが見えないためです。川の影響は、塩分ではなく濁りに出ています。</li>
+<li><strong>同じモデルに入れられます。</strong>流量や塩分を抜いても、ほかの変数の効果（出現しやすさの倍率）は0.02以内しか変わりません。距離を抜くと σk の効果が大きくなります。河口に近いほど濁っていて、距離の役割を一部担うためです。</li>
+</ul>
+
+<h2>6　感度分析（流量の代わりに流域面積を使った場合）</h2>
+<p>流量は水収支モデルによる推定値です。そこで、推定モデルを使わない流域面積に置き換えて、同じ解析をしました。</p>
+<img class="fig" src="reply_figs/onestage_area_sens.png" alt="流量と流域面積の比較：効果・重要度・シナリオ">
+<p class="cap">図6　川の大きさを流量で表した場合（黒）と、流域面積で表した場合（橙）。(a) 各変数が 1 SD 増えたときの、出現しやすさの倍率。(b) 水温以外の4つの中での重要度。(c) 流量規制シナリオでの、沿岸の平均好適度の変化。点は中央値、線は95%区間。</p>
+<ul>
+<li><strong>ほぼ変わらないこと：</strong>水温以外では距離が1位であることと、シナリオの結果です。50%減で海草 −3.4%、マングローブ −5.0%、コンブ −3.1% と、流量を使った場合とほぼ同じです。</li>
+<li><strong>変わること：</strong>川の大きさの効果です。コンブでは強まり（×0.88 → ×0.78）、水温以外の中での重要度も12%から30%に上がります。海草では消えます（×0.91 → ×0.99）。</li>
+<li><strong>まとめ：</strong>「大きな川の近くほど少ない」とはっきり言えるのはコンブだけです。海草では、川の大きさの測り方によって結果が変わります。</li>
+</ul>
 </main>
+</body>
+</html>
